@@ -283,17 +283,49 @@ export async function getSettingsAdmin() {
   return db.query.settings.findFirst({ where: eq(settings.id, 1) });
 }
 
-export async function adminCounts() {
-  const [productCount, solutionCount, newInquiries, projectCount] = await Promise.all([
+function countValue(rows: { value: unknown }[]) {
+  return Number(rows[0]?.value ?? 0);
+}
+
+export async function adminOverview() {
+  const [
+    productCount,
+    solutionCount,
+    newInquiries,
+    projectCount,
+    categoryCount,
+    draftProducts,
+    draftProjects,
+    recentInquiries,
+  ] = await Promise.all([
     db.select({ value: count() }).from(products),
     db.select({ value: count() }).from(solutions),
     db.select({ value: count() }).from(inquiries).where(eq(inquiries.status, "new")),
     db.select({ value: count() }).from(projects),
+    db.select({ value: count() }).from(categories),
+    db.select({ value: count() }).from(products).where(eq(products.published, false)),
+    db.select({ value: count() }).from(projects).where(eq(projects.published, false)),
+    db
+      .select({
+        id: inquiries.id,
+        name: inquiries.name,
+        intent: inquiries.intent,
+        status: inquiries.status,
+        createdAt: inquiries.createdAt,
+      })
+      .from(inquiries)
+      .orderBy(desc(inquiries.createdAt))
+      .limit(6),
   ]);
+
   return {
-    products: productCount[0]?.value ?? 0,
-    solutions: solutionCount[0]?.value ?? 0,
-    newInquiries: newInquiries[0]?.value ?? 0,
-    projects: projectCount[0]?.value ?? 0,
+    products: countValue(productCount),
+    solutions: countValue(solutionCount),
+    newInquiries: countValue(newInquiries),
+    projects: countValue(projectCount),
+    categories: countValue(categoryCount),
+    draftProducts: countValue(draftProducts),
+    draftProjects: countValue(draftProjects),
+    recentInquiries,
   };
 }

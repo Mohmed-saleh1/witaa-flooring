@@ -1,14 +1,10 @@
 import Link from "next/link";
+import { IconExternal, IconLogout } from "@/components/admin/icons";
+import { AdminNav } from "@/components/admin/nav";
+import { Logo } from "@/components/site/logo";
 
-const links = [
-  { href: "/admin", label: "لوحة التحكم" },
-  { href: "/admin/products", label: "المنتجات" },
-  { href: "/admin/categories", label: "التصنيفات" },
-  { href: "/admin/solutions", label: "الحلول" },
-  { href: "/admin/projects", label: "المشاريع" },
-  { href: "/admin/inquiries", label: "الطلبات" },
-  { href: "/admin/settings", label: "الإعدادات" },
-];
+const utilityLink =
+  "inline-flex min-h-11 flex-1 items-center gap-2.5 rounded-md px-3 text-sm text-taupe transition-colors hover:bg-white/5 hover:text-ivory lg:flex-none";
 
 export function AdminShell({
   name,
@@ -18,25 +14,28 @@ export function AdminShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid min-h-full lg:grid-cols-[15rem_1fr]">
-      <aside className="bg-charcoal px-5 py-8 text-ivory">
-        <p className="text-2xl font-semibold">وِطاء</p>
-        <p className="mt-1 text-sm text-taupe">{name}</p>
-        <nav className="mt-8 flex flex-col gap-1" aria-label="إدارة الموقع">
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} className="min-h-11 rounded-md px-3 py-2 text-sm hover:bg-white/5">
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-        <a href="/admin/logout" className="mt-8 inline-flex min-h-11 items-center text-sm text-taupe">
-          خروج
-        </a>
-        <Link href="/" className="mt-2 block text-sm text-taupe">
-          عرض الموقع
-        </Link>
+    <div className="min-h-svh lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)]">
+      <aside className="flex flex-col bg-charcoal text-ivory lg:sticky lg:top-0 lg:h-svh lg:overflow-y-auto">
+        <div className="h-1 bg-taupe" aria-hidden />
+        <div className="px-5 pt-6 pb-4 lg:pt-7">
+          <Link href="/admin" className="inline-flex rounded-md">
+            <Logo tone="ivory" size="sm" />
+          </Link>
+          <p className="mt-3 truncate text-sm text-taupe">{name}</p>
+        </div>
+        <AdminNav />
+        <div className="mt-1 flex flex-wrap gap-1 border-t border-white/10 px-3 py-3 lg:mt-auto lg:flex-col">
+          <Link href="/" className={utilityLink}>
+            <IconExternal />
+            عرض الموقع
+          </Link>
+          <a href="/admin/logout" className={utilityLink}>
+            <IconLogout />
+            خروج
+          </a>
+        </div>
       </aside>
-      <div className="px-5 py-8 md:px-10">{children}</div>
+      <div className="min-w-0 px-5 py-8 md:px-10 lg:px-12 lg:py-10">{children}</div>
     </div>
   );
 }

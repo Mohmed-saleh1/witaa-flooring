@@ -225,6 +225,8 @@ async function seed() {
 
   if (!existing) {
     await db.insert(adminUsers).values({ email, passwordHash, name });
+  } else {
+    await db.update(adminUsers).set({ passwordHash, name }).where(eq(adminUsers.email, email));
   }
 
   console.log(`Seed complete. Admin: ${email}`);

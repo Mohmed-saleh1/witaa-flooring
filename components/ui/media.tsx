@@ -20,8 +20,9 @@ export function MaterialFrame({
 }) {
   const tone: MaterialTone = toneForSlug(slug);
   const src = image || scenePhotos[slug];
+  const hasMinHeight = className?.includes("min-h-");
   return (
-    <div className={cn("material relative min-h-56", !src && `tone-${tone}`, className)}>
+    <div className={cn("material relative", !hasMinHeight && "min-h-56", !src && `tone-${tone}`, className)}>
       {src ? <FrameImage src={src} alt={alt || sceneAlt[slug] || label} priority={priority} /> : null}
       <span className={cn("absolute bottom-8 right-8 z-10 text-sm tracking-wide", src && "text-ivory")}>{label}</span>
     </div>
@@ -32,10 +33,12 @@ export function FrameImage({
   src,
   alt,
   priority = false,
+  sizes = "(min-width: 1024px) 50vw, 100vw",
 }: {
   src: string;
   alt: string;
   priority?: boolean;
+  sizes?: string;
 }) {
   if (src.startsWith("/") || src.startsWith("https://images.unsplash.com/")) {
     return (
@@ -44,7 +47,7 @@ export function FrameImage({
         alt={alt}
         fill
         priority={priority}
-        sizes="(min-width: 1024px) 50vw, 100vw"
+        sizes={sizes}
         className="object-cover"
       />
     );

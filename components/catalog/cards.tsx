@@ -5,7 +5,27 @@ import { formatSar } from "@/lib/format";
 import { ar } from "@/lib/text";
 import type { PublicCategory, PublicProduct, PublicProject, PublicSolution } from "@/lib/types";
 
-export function CategoryCard({ category }: { category: PublicCategory }) {
+export function CategoryCard({ category, featured = false }: { category: PublicCategory; featured?: boolean }) {
+  if (featured) {
+    return (
+      <Link href={`/products/${category.slug}`} className="group grid overflow-hidden rounded-lg border border-border bg-surface md:grid-cols-2">
+        <MaterialFrame
+          slug={category.slug}
+          label={ar(category.name)}
+          image={category.image}
+          alt={ar(category.name)}
+          className="frame-zoom h-full min-h-80 rounded-none"
+        />
+        <div className="flex flex-col justify-end p-7 md:justify-center md:p-10">
+          <p className="text-sm text-accent">مادة</p>
+          <h3 className="mt-3 text-3xl font-medium transition-colors group-hover:text-accent">{ar(category.name)}</h3>
+          <p className="mt-4 max-w-md text-muted">{ar(category.description)}</p>
+          <span className="mt-6 text-sm text-accent">عرض المادة</span>
+        </div>
+      </Link>
+    );
+  }
+
   return (
     <Link href={`/products/${category.slug}`} className="group block">
       <MaterialFrame
@@ -13,9 +33,9 @@ export function CategoryCard({ category }: { category: PublicCategory }) {
         label={ar(category.name)}
         image={category.image}
         alt={ar(category.name)}
-        className="min-h-72 rounded-lg transition-transform duration-200 group-hover:scale-[1.01]"
+        className="frame-zoom min-h-72 rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
       />
-      <h3 className="mt-4 text-xl font-medium">{ar(category.name)}</h3>
+      <h3 className="mt-4 text-xl font-medium transition-colors group-hover:text-accent">{ar(category.name)}</h3>
       <p className="mt-2 text-sm text-muted">{ar(category.description)}</p>
     </Link>
   );
@@ -44,23 +64,62 @@ export function ProductCard({ product }: { product: PublicProduct }) {
   );
 }
 
-export function SolutionCard({ solution }: { solution: PublicSolution }) {
+export function SolutionCard({
+  solution,
+  index = 0,
+  featured = false,
+}: {
+  solution: PublicSolution;
+  index?: number;
+  featured?: boolean;
+}) {
+  const number = String(index + 1).padStart(2, "0");
+  const needs = solution.requirements
+    .slice(0, featured ? 3 : 2)
+    .map((item) => ar(item.title))
+    .join(" · ");
+
+  if (featured) {
+    return (
+      <Link
+        id={solution.slug}
+        href={`/solutions/${solution.slug}`}
+        className="group grid scroll-mt-24 border-y border-border lg:grid-cols-2"
+      >
+        <MaterialFrame
+          slug={solution.slug}
+          label={ar(solution.name)}
+          image={solution.images[0]?.src}
+          alt={ar(solution.images[0]?.alt, ar(solution.name))}
+          priority
+          className="frame-zoom min-h-[24rem] rounded-none lg:min-h-[38rem]"
+        />
+        <div className="flex flex-col justify-end px-5 py-12 md:px-12 lg:py-16">
+          <p className="font-latin text-sm text-accent">{number}</p>
+          <h2 className="mt-3 text-4xl font-medium transition-colors group-hover:text-accent">{ar(solution.name)}</h2>
+          <p className="mt-4 max-w-md text-lg text-muted">{ar(solution.description)}</p>
+          {needs ? <p className="mt-6 max-w-md text-sm text-charcoal">{needs}</p> : null}
+          <span className="mt-8 text-sm text-accent">عرض الحل</span>
+        </div>
+      </Link>
+    );
+  }
+
   return (
-    <Link href={`/solutions/${solution.slug}`} className="group block border-t border-border py-8">
+    <Link id={solution.slug} href={`/solutions/${solution.slug}`} className="group block scroll-mt-24">
       <MaterialFrame
         slug={solution.slug}
         label={ar(solution.name)}
         image={solution.images[0]?.src}
         alt={ar(solution.images[0]?.alt, ar(solution.name))}
-        className="mb-6 min-h-64 rounded-lg"
+        className="frame-zoom min-h-64 rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
       />
-      <div className="flex items-end justify-between gap-6">
-        <div>
-          <h3 className="text-2xl font-medium transition-colors group-hover:text-accent">{ar(solution.name)}</h3>
-          <p className="mt-2 max-w-xl text-sm text-muted">{ar(solution.description)}</p>
-        </div>
-        <span className="shrink-0 text-sm text-accent">عرض الحل</span>
+      <div className="mt-4 flex items-baseline justify-between gap-4">
+        <h3 className="text-2xl font-medium transition-colors group-hover:text-accent">{ar(solution.name)}</h3>
+        <span className="font-latin text-sm text-taupe">{number}</span>
       </div>
+      <p className="mt-2 text-sm text-muted">{ar(solution.description)}</p>
+      {needs ? <p className="mt-3 text-sm">{needs}</p> : null}
     </Link>
   );
 }
@@ -73,7 +132,7 @@ export function ProjectCard({ project }: { project: PublicProject }) {
         label={ar(project.projectType)}
         image={project.images[0]?.src}
         alt={ar(project.name)}
-        className="min-h-72 rounded-lg"
+        className="frame-zoom min-h-72 rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
       />
       <h3 className="mt-4 text-xl font-medium group-hover:text-accent">{ar(project.name)}</h3>
       <p className="mt-1 text-sm text-muted">{ar(project.location)}</p>

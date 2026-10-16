@@ -4,6 +4,7 @@ import { whatsappHref } from "@/lib/format";
 import { navItems } from "@/lib/labels";
 import { ar } from "@/lib/text";
 import type { PublicSettings } from "@/lib/types";
+import { Logo } from "@/components/site/logo";
 import { Container } from "@/components/ui/container";
 
 export function Footer({ settings, hasProjects }: { settings: PublicSettings; hasProjects: boolean }) {
@@ -17,8 +18,7 @@ export function Footer({ settings, hasProjects }: { settings: PublicSettings; ha
       <footer className="mt-auto bg-charcoal text-ivory">
         <Container className="grid gap-12 py-16 md:grid-cols-3 md:py-24">
           <div>
-            <p className="text-3xl font-semibold">{brand.name}</p>
-            <p className="mt-2 text-sm text-taupe">{brand.descriptor}</p>
+            <Logo tone="ivory" size="lg" />
             <p className="mt-6 max-w-xs text-lg text-ivory/90">{brand.slogan}</p>
           </div>
           <nav aria-label="تذييل" className="flex flex-col gap-2">

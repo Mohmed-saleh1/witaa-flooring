@@ -139,6 +139,12 @@ img {
   border-color: #b7ab9c;
 }
 
+.field-wells .field input,
+.field-wells .field textarea,
+.field-wells .field select {
+  background: var(--background);
+}
+
 .material {
   position: relative;
   overflow: hidden;
@@ -199,4 +205,22 @@ img {
 
 .prose-measure {
   max-width: 42rem;
+}
+
+.frame-zoom img {
+  transition: transform 900ms ease;
+}
+
+.frame-zoom:hover img {
+  transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-zoom img {
+    transition: none;
+  }
+
+  .frame-zoom:hover img {
+    transform: none;
+  }
 }

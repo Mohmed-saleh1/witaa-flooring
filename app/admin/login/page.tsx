@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { login, type LoginState } from "@/lib/actions/auth";
+import { Logo } from "@/components/site/logo";
 
 const initial: LoginState = { message: "" };
 
@@ -11,8 +12,8 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-full flex-1 items-center justify-center px-5 py-16">
       <form action={action} className="w-full max-w-md rounded-lg border border-border bg-surface p-8">
-        <p className="text-sm text-muted">وِطاء</p>
-        <h1 className="mt-2 text-3xl font-medium">دخول الإدارة</h1>
+        <Logo />
+        <h1 className="mt-4 text-3xl font-medium">دخول الإدارة</h1>
         <div className="mt-8 grid gap-4">
           <label className="field">
             <span>البريد</span>
