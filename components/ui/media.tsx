@@ -1,0 +1,58 @@
+import Image from "next/image";
+import { sceneAlt, scenePhotos } from "@/content/photos";
+import { toneForSlug, type MaterialTone } from "@/lib/types";
+import { cn } from "@/lib/cn";
+
+export function MaterialFrame({
+  slug,
+  label,
+  image,
+  alt,
+  className,
+  priority = false,
+}: {
+  slug: string;
+  label: string;
+  image?: string | null;
+  alt?: string;
+  className?: string;
+  priority?: boolean;
+}) {
+  const tone: MaterialTone = toneForSlug(slug);
+  const src = image || scenePhotos[slug];
+  return (
+    <div className={cn("material relative min-h-56", !src && `tone-${tone}`, className)}>
+      {src ? <FrameImage src={src} alt={alt || sceneAlt[slug] || label} priority={priority} /> : null}
+      <span className={cn("absolute bottom-8 right-8 z-10 text-sm tracking-wide", src && "text-ivory")}>{label}</span>
+    </div>
+  );
+}
+
+export function FrameImage({
+  src,
+  alt,
+  priority = false,
+}: {
+  src: string;
+  alt: string;
+  priority?: boolean;
+}) {
+  if (src.startsWith("/") || src.startsWith("https://images.unsplash.com/")) {
+    return (
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        priority={priority}
+        sizes="(min-width: 1024px) 50vw, 100vw"
+        className="object-cover"
+      />
+    );
+  }
+
+  return (
+    // Remote catalog URLs are entered by the admin and are not limited to one host.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover" loading={priority ? "eager" : "lazy"} />
+  );
+}
