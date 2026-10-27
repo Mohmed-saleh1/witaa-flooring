@@ -3,9 +3,9 @@ import { config } from "dotenv";
 config({ path: ".env" });
 
 async function seed() {
-  const { eq } = await import("drizzle-orm");
+  const { eq, ne } = await import("drizzle-orm");
   const { db } = await import("@/db");
-  const { adminUsers, categories, settings, solutions } = await import("@/db/schema");
+  const { adminUsers, categories, productSolutions, products, settings, solutions } = await import("@/db/schema");
   const { hashPassword } = await import("@/lib/password");
   const { localized } = await import("@/lib/text");
   const { catalogGallery, scenePhotos } = await import("@/content/photos");
@@ -199,6 +199,193 @@ async function seed() {
       });
   }
 
+  const categoryRecords = await db.select().from(categories);
+  const solutionRecords = await db.select().from(solutions);
+  const categoryId = new Map(categoryRecords.map((row) => [row.slug, row.id]));
+  const solutionId = new Map(solutionRecords.map((row) => [row.slug, row.id]));
+
+  const productRows = [
+    {
+      slug: "wood-parquet",
+      categorySlug: "parquet",
+      gallery: "parquet",
+      name: localized("باركيه خشب"),
+      description: localized(
+        "أرضية خشبية للمنازل والمجالس والضيافة. اللون والعرق يظهران مع الضوء، والعناية تبقى في حدود التنظيف المعتاد.",
+      ),
+      material: localized("خشب"),
+      applications: [localized("المنازل"), localized("الضيافة"), localized("المداخل")],
+      specifications: [
+        { label: localized("السطح"), value: localized("عروق خشب ظاهرة") },
+        { label: localized("العناية"), value: localized("تنظيف جاف، ومسح رطب خفيف") },
+        { label: localized("الاستخدام"), value: localized("مشي يومي وضيافة") },
+      ],
+      solutions: ["homes", "hospitality"],
+      featured: true,
+    },
+    {
+      slug: "carpet-tiles",
+      categorySlug: "carpet",
+      gallery: "carpet",
+      name: localized("بلاط موكيت"),
+      description: localized(
+        "بلاط نسيجي للمكاتب والمساجد والمساحات الواسعة. يهدّئ الصوت، ويمكن استبدال البلاطة المتضررة دون رفع الأرضية كلها.",
+      ),
+      material: localized("موكيت"),
+      applications: [localized("المكاتب"), localized("المساجد"), localized("المساحات التجارية")],
+      specifications: [
+        { label: localized("التركيب"), value: localized("بلاطات تُستبدل موضعيًا") },
+        { label: localized("الصوت"), value: localized("يخفف ضوضاء الحركة والكراسي") },
+        { label: localized("العناية"), value: localized("شفط وتنظيف دوري") },
+      ],
+      solutions: ["mosques", "offices", "commercial"],
+      featured: false,
+    },
+    {
+      slug: "gym-rubber",
+      categorySlug: "rubber-flooring",
+      gallery: "gyms",
+      name: localized("أرضية مطاطية للصالات"),
+      description: localized("سطح مطاطي يمتص وقع الأوزان والحركة السريعة، ويثبت تحت الأجهزة والاستخدام الكثيف."),
+      material: localized("مطاط"),
+      applications: [localized("الصالات الرياضية"), localized("مناطق الأوزان")],
+      specifications: [
+        { label: localized("الأداء"), value: localized("امتصاص الصدمة") },
+        { label: localized("السطح"), value: localized("قبضة تقلل الانزلاق أثناء التمرين") },
+        { label: localized("التحمّل"), value: localized("مناسب لحركة المعدات") },
+      ],
+      solutions: ["gyms"],
+      featured: false,
+    },
+    {
+      slug: "stable-mats",
+      categorySlug: "rubber-flooring",
+      gallery: "stables",
+      name: localized("أرضية مطاطية للاصطبلات"),
+      description: localized("حصائر مطاطية لحظائر الخيل وممرات الاصطبل. تلطّف الوقوف الطويل وتبقى قابلة للتنظيف تحت الوزن."),
+      material: localized("مطاط"),
+      applications: [localized("الاصطبلات"), localized("ممرات الخيل")],
+      specifications: [
+        { label: localized("الراحة"), value: localized("سطح ألطف للحافر عند الوقوف الطويل") },
+        { label: localized("العناية"), value: localized("تنظيف ممكن من غير أن تتفكك الحصيرة") },
+        { label: localized("التحمّل"), value: localized("ثبات تحت حركة الخيل والمعدات") },
+      ],
+      solutions: ["stables"],
+      featured: false,
+    },
+    {
+      slug: "foam-flooring",
+      categorySlug: "rubber-flooring",
+      gallery: "children",
+      name: localized("أرضية فوم"),
+      description: localized("ألواح فوم للمساحات التي تحتاج سطحًا لينًا، حيث يهم امتصاص السقوط وسهولة المسح اليومي."),
+      material: localized("فوم"),
+      applications: [localized("مساحات الأطفال"), localized("غرف اللعب")],
+      specifications: [
+        { label: localized("الأمان"), value: localized("سطح لين يمتص أثر السقوط") },
+        { label: localized("التركيب"), value: localized("ألواح متجاورة") },
+        { label: localized("العناية"), value: localized("مسح وغسل خفيف") },
+      ],
+      solutions: ["children"],
+      featured: false,
+    },
+    {
+      slug: "vinyl-flooring",
+      categorySlug: "vinyl",
+      gallery: "vinyl",
+      name: localized("أرضية فينيل"),
+      description: localized(
+        "سطح عملي للمساحات التي تُستخدم طوال اليوم. سهل العناية، وهادئ بصريًا، ويتحمل الحركة من غير أن يطغى على المكان.",
+      ),
+      material: localized("فينيل"),
+      applications: [localized("المساحات التجارية"), localized("الممرات"), localized("المكاتب")],
+      specifications: [
+        { label: localized("العناية"), value: localized("مسح متكرر من غير امتصاص للسوائل") },
+        { label: localized("الحركة"), value: localized("يتحمل المرور المستمر") },
+        { label: localized("المظهر"), value: localized("سطح متجانس وهادئ") },
+      ],
+      solutions: ["commercial", "offices"],
+      featured: false,
+    },
+    {
+      slug: "healthcare-vinyl",
+      categorySlug: "vinyl",
+      gallery: "healthcare",
+      name: localized("فينيل للمنشآت الصحية"),
+      description: localized(
+        "فينيل للممرات والغرف في المنشآت الصحية. سطح يسهّل التنظيف المتكرر ويبقى واضحًا تحت حركة الأسرة والعربات.",
+      ),
+      material: localized("فينيل"),
+      applications: [localized("الممرات الصحية"), localized("غرف الرعاية")],
+      specifications: [
+        { label: localized("النظافة"), value: localized("تنظيف وتعقيم متكرر") },
+        { label: localized("الحركة"), value: localized("مقاومة مناسبة للممرات الرطبة") },
+        { label: localized("الاستعمال"), value: localized("أسرة وعربات طوال اليوم") },
+      ],
+      solutions: ["healthcare"],
+      featured: false,
+    },
+    {
+      slug: "garden-grass",
+      categorySlug: "artificial-grass",
+      gallery: "artificial-grass",
+      name: localized("عشب صناعي"),
+      description: localized("للحدائق والتراسات والمساحات الخارجية. مظهر أخضر مرتب مع عناية أقل من العشب الطبيعي."),
+      material: localized("عشب صناعي"),
+      applications: [localized("الحدائق"), localized("التراسات"), localized("المساحات الخارجية")],
+      specifications: [
+        { label: localized("المكان"), value: localized("استخدام خارجي") },
+        { label: localized("العناية"), value: localized("بلا ري أو قص") },
+        { label: localized("السطح"), value: localized("مستوٍ للمشي والجلوس") },
+      ],
+      solutions: ["outdoor"],
+      featured: false,
+    },
+  ];
+
+  for (const row of productRows) {
+    const category = categoryId.get(row.categorySlug);
+    if (!category) throw new Error(`Missing category for product ${row.slug}`);
+    const linkedSolutions = row.solutions.map((slug) => {
+      const id = solutionId.get(slug);
+      if (!id) throw new Error(`Missing solution ${slug} for product ${row.slug}`);
+      return id;
+    });
+    const images = catalogGallery(row.gallery).map((image) => ({ ...image, alt: row.name }));
+    const values = {
+      categoryId: category,
+      name: row.name,
+      description: row.description,
+      material: row.material,
+      specifications: row.specifications,
+      sizes: [],
+      colors: [],
+      images,
+      applications: row.applications,
+      priceSar: null,
+      availability: "on_request" as const,
+      featured: row.featured,
+      published: true,
+      updatedAt: new Date(),
+    };
+    const saved = await db
+      .insert(products)
+      .values({ slug: row.slug, ...values })
+      .onConflictDoUpdate({
+        target: products.slug,
+        set: values,
+      })
+      .returning({ id: products.id });
+    const productId = saved[0]?.id;
+    if (!productId) throw new Error(`Could not save product ${row.slug}`);
+    await db.delete(productSolutions).where(eq(productSolutions.productId, productId));
+    if (linkedSolutions.length) {
+      await db.insert(productSolutions).values(linkedSolutions.map((id) => ({ productId, solutionId: id })));
+    }
+  }
+
+  await db.update(products).set({ featured: false }).where(ne(products.slug, "wood-parquet"));
+
   await db
     .insert(settings)
     .values({
@@ -228,7 +415,7 @@ async function seed() {
     await db.update(adminUsers).set({ passwordHash, name }).where(eq(adminUsers.email, email));
   }
 
-  console.log(`Seed complete. Admin: ${email}`);
+  console.log(`Seed complete. Products: ${productRows.length}. Admin: ${email}`);
   const { sql } = await import("@/db");
   await sql.end({ timeout: 5 });
 }
