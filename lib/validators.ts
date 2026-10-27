@@ -2,6 +2,16 @@ import { z } from "zod";
 import { lines, localized, pairLines } from "@/lib/text";
 import type { Availability, ColorOption, GalleryImage, InquiryIntent, Localized, Requirement, Spec } from "@/lib/types";
 
+function isStoredImage(src: string) {
+  return src.startsWith("/") && !src.startsWith("//") && !src.includes("://") && !src.includes("..");
+}
+
+function storedImages(value: string) {
+  return lines(value).every(isStoredImage);
+}
+
+const uploadedImages = z.string().max(8000).refine(storedImages, "ارفع الصور من جهازك");
+
 export const slugSchema = z
   .string()
   .trim()
@@ -35,7 +45,7 @@ export const productInputSchema = z.object({
   specifications: z.string().max(4000),
   sizes: z.string().max(2000),
   colors: z.string().max(2000),
-  images: z.string().max(8000),
+  images: uploadedImages,
   priceSar: z.string().trim().max(20),
   availability: z.enum(["available", "on_request", "unavailable"]),
   featured: z.boolean(),
@@ -48,7 +58,12 @@ export const categoryInputSchema = z.object({
   name: z.string().trim().min(2).max(120),
   slug: slugSchema,
   description: z.string().trim().min(10).max(2000),
-  image: z.string().trim().max(500).optional(),
+  image: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((value) => value === "" || isStoredImage(value), "ارفع الصورة من جهازك")
+    .optional(),
   sortOrder: z.coerce.number().int().min(0).max(999),
 });
 
@@ -58,7 +73,7 @@ export const solutionInputSchema = z.object({
   slug: slugSchema,
   description: z.string().trim().min(10).max(4000),
   requirements: z.string().max(4000),
-  images: z.string().max(8000),
+  images: uploadedImages,
   sortOrder: z.coerce.number().int().min(0).max(999),
   productIds: z.array(z.string().uuid()),
 });
@@ -70,7 +85,7 @@ export const projectInputSchema = z.object({
   description: z.string().trim().min(10).max(4000),
   location: z.string().trim().min(2).max(160),
   projectType: z.string().trim().min(2).max(120),
-  images: z.string().max(8000),
+  images: uploadedImages,
   published: z.boolean(),
   productIds: z.array(z.string().uuid()),
   solutionIds: z.array(z.string().uuid()),
@@ -109,7 +124,9 @@ export function colorList(value: string): ColorOption[] {
 }
 
 export function imageList(value: string, alt: string): GalleryImage[] {
-  return lines(value).map((src) => ({ src, alt: localized(alt) }));
+  return lines(value)
+    .filter(isStoredImage)
+    .map((src) => ({ src, alt: localized(alt) }));
 }
 
 export function requirementList(value: string): Requirement[] {

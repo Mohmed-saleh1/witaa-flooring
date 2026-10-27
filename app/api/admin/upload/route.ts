@@ -6,9 +6,21 @@ import { getSession } from "@/lib/auth";
 
 const types: Record<string, string> = {
   "image/jpeg": "jpg",
+  "image/jpg": "jpg",
+  "image/pjpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
 };
+
+function extensionFor(file: File) {
+  const fromType = types[file.type];
+  if (fromType) return fromType;
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".jpeg") || name.endsWith(".jpg")) return "jpg";
+  if (name.endsWith(".png")) return "png";
+  if (name.endsWith(".webp")) return "webp";
+  return null;
+}
 
 export async function POST(request: Request) {
   const session = await getSession();
@@ -18,7 +30,7 @@ export async function POST(request: Request) {
   const file = form.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "الملف مفقود" }, { status: 400 });
 
-  const extension = types[file.type];
+  const extension = extensionFor(file);
   if (!extension) return NextResponse.json({ error: "الصيغة يجب أن تكون JPG أو PNG أو WebP" }, { status: 400 });
   if (file.size > 5 * 1024 * 1024) return NextResponse.json({ error: "الحد الأقصى 5 ميغابايت" }, { status: 400 });
 

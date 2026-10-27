@@ -30,30 +30,83 @@ async function uploadImage(file: File) {
   return data.url;
 }
 
-function ImageField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+function storedSources(value: string) {
+  return value
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("/") && !line.startsWith("//") && !line.includes("://"));
+}
+
+function ImageField({
+  value,
+  onChange,
+  multiple = true,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  multiple?: boolean;
+}) {
   const [error, setError] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const sources = storedSources(value);
+
+  async function addFiles(list: FileList | null) {
+    const files = list ? [...list] : [];
+    if (!files.length) return;
+    setError("");
+    setUploading(true);
+    try {
+      const chosen = multiple ? files : files.slice(0, 1);
+      const uploaded: string[] = [];
+      for (const file of chosen) uploaded.push(await uploadImage(file));
+      const next = multiple ? [...sources, ...uploaded] : uploaded;
+      onChange(next.join("\n"));
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : "تعذر رفع الصورة");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   return (
-    <label className="field">
-      <span>الصور، رابط في كل سطر</span>
-      <textarea value={value} onChange={(event) => onChange(event.target.value)} />
-      <input
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        onChange={async (event) => {
-          const file = event.target.files?.[0];
-          if (!file) return;
-          setError("");
-          try {
-            const url = await uploadImage(file);
-            onChange(value.trim() ? `${value.trim()}\n${url}` : url);
-          } catch (uploadError) {
-            setError(uploadError instanceof Error ? uploadError.message : "تعذر رفع الصورة");
-          }
-        }}
-      />
+    <fieldset className="grid gap-3">
+      <legend className="text-sm">{multiple ? "الصور" : "الصورة"}</legend>
+      {sources.length ? (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {sources.map((src) => (
+            <li key={src} className="relative overflow-hidden rounded-md border border-border bg-surface">
+              <img src={src} alt="" className="aspect-[4/3] w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => onChange(sources.filter((item) => item !== src).join("\n"))}
+                className="absolute bottom-2 left-2 min-h-8 rounded-md bg-charcoal/90 px-2 text-xs text-ivory"
+              >
+                حذف
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-muted">لم تُرفع صور بعد.</p>
+      )}
+      <label className="inline-flex min-h-12 w-fit cursor-pointer items-center rounded-md border border-border px-4 text-sm hover:border-accent">
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+          multiple={multiple}
+          disabled={uploading}
+          className="sr-only"
+          onChange={(event) => {
+            const list = event.currentTarget.files;
+            event.currentTarget.value = "";
+            void addFiles(list);
+          }}
+        />
+        {uploading ? "جارٍ الرفع…" : multiple ? "رفع صور" : sources.length ? "استبدال الصورة" : "رفع صورة"}
+      </label>
+      <p className="text-sm text-muted">JPG أو PNG أو WebP، بحد 5 ميغابايت للصورة.</p>
       {error ? <p className="text-sm text-error">{error}</p> : null}
-    </label>
+    </fieldset>
   );
 }
 
@@ -111,7 +164,7 @@ export function ProductEditor({
   solutions: Option[];
 }) {
   const { message, pending, submit } = useSave(saveProduct);
-  const [images, setImages] = useState(product?.images.map((image) => image.src).join("\n") ?? "");
+  const [images, setImages] = useState(storedSources(product?.images.map((image) => image.src).join("\n") ?? "").join("\n"));
 
   return (
     <form
@@ -217,7 +270,7 @@ export function CategoryEditor({
   category?: { id: string; slug: string; name: Localized; description: Localized; image: string | null; sortOrder: number };
 }) {
   const { message, pending, submit } = useSave(saveCategory);
-  const [image, setImage] = useState(category?.image ?? "");
+  const [image, setImage] = useState(storedSources(category?.image ?? "").join("\n"));
   return (
     <form
       className="grid max-w-3xl gap-4"
@@ -246,7 +299,7 @@ export function CategoryEditor({
         <span>الوصف</span>
         <textarea name="description" required defaultValue={category ? ar(category.description) : ""} />
       </label>
-      <ImageField value={image} onChange={setImage} />
+      <ImageField value={image} onChange={setImage} multiple={false} />
       <label className="field">
         <span>الترتيب</span>
         <input name="sortOrder" type="number" min={0} defaultValue={category?.sortOrder ?? 0} />
@@ -276,7 +329,7 @@ export function SolutionEditor({
   products: Option[];
 }) {
   const { message, pending, submit } = useSave(saveSolution);
-  const [images, setImages] = useState(solution?.images.map((image) => image.src).join("\n") ?? "");
+  const [images, setImages] = useState(storedSources(solution?.images.map((image) => image.src).join("\n") ?? "").join("\n"));
   return (
     <form
       className="grid max-w-3xl gap-4"
@@ -346,7 +399,7 @@ export function ProjectEditor({
   solutions: Option[];
 }) {
   const { message, pending, submit } = useSave(saveProject);
-  const [images, setImages] = useState(project?.images.map((image) => image.src).join("\n") ?? "");
+  const [images, setImages] = useState(storedSources(project?.images.map((image) => image.src).join("\n") ?? "").join("\n"));
   return (
     <form
       className="grid max-w-3xl gap-4"
