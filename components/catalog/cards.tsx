@@ -5,14 +5,23 @@ import { formatSar } from "@/lib/format";
 import { ar } from "@/lib/text";
 import type { PublicCategory, PublicProduct, PublicProject, PublicSolution } from "@/lib/types";
 
-export function CategoryCard({ category, featured = false }: { category: PublicCategory; featured?: boolean }) {
+export function CategoryCard({
+  category,
+  featured = false,
+  image,
+}: {
+  category: PublicCategory;
+  featured?: boolean;
+  image?: string | null;
+}) {
+  const photo = image === undefined ? category.image : image;
   if (featured) {
     return (
       <Link href={`/products/${category.slug}`} className="group grid overflow-hidden rounded-lg border border-border bg-surface md:grid-cols-2">
         <MaterialFrame
           slug={category.slug}
           label={ar(category.name)}
-          image={category.image}
+          image={photo}
           alt={ar(category.name)}
           className="frame-zoom h-full min-h-80 rounded-none"
         />
@@ -31,7 +40,7 @@ export function CategoryCard({ category, featured = false }: { category: PublicC
       <MaterialFrame
         slug={category.slug}
         label={ar(category.name)}
-        image={category.image}
+        image={photo}
         alt={ar(category.name)}
         className="frame-zoom min-h-72 rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
       />

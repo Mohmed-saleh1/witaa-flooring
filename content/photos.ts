@@ -60,13 +60,13 @@ const grass = shots("عشب", ["عشب صناعي 1.jpeg", "عشب صناعي 2.
 const foam = shots("فوم", ["فوم.jpeg", "فوم 1.webp", "فوم2.jpeg"], "أرضية فوم");
 
 export const sceneGalleries: Record<string, GalleryImage[]> = {
-  hero: parquet,
+  hero: coverFirst(parquet, 1),
   parquet,
   carpet,
   "rubber-flooring": [...rubberGym, ...rubberStable],
   vinyl,
   "artificial-grass": grass,
-  homes: parquet,
+  homes: coverFirst(parquet, 2),
   mosques: coverFirst(carpet, 1),
   offices: carpet,
   healthcare: vinylCare,
@@ -74,7 +74,7 @@ export const sceneGalleries: Record<string, GalleryImage[]> = {
   stables: rubberStable,
   children: foam,
   outdoor: grass,
-  hospitality: coverFirst(parquet, 2),
+  hospitality: coverFirst(parquet, 3),
   commercial: vinyl,
 };
 
@@ -83,7 +83,7 @@ export const scenePhotos: Record<string, string> = Object.fromEntries(
 );
 
 export const sceneAlt: Record<string, string> = {
-  hero: "أرضية باركيه خشبية بتفاصيل العروق واللون",
+  hero: "غرفة بإضاءة طبيعية وأرضية باركيه",
   parquet: "أرضية باركيه خشبية",
   carpet: "بلاط موكيت",
   "rubber-flooring": "أرضية مطاطية في صالة رياضية",
