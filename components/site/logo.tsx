@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 const sizes = {
   sm: "h-20",
   md: "h-28",
-  lg: "h-56",
+  lg: "h-40",
 } as const;
 
 export function Logo({

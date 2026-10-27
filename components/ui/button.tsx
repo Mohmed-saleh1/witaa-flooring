@@ -6,6 +6,7 @@ const variants = {
   accent: "bg-accent text-ivory hover:bg-accent-strong",
   outline: "border border-charcoal/25 text-charcoal hover:border-charcoal bg-transparent",
   inverse: "bg-ivory text-charcoal hover:bg-surface",
+  inverseOutline: "border border-ivory/30 bg-transparent text-ivory hover:border-ivory hover:bg-ivory/10",
   ghost: "text-charcoal hover:bg-charcoal/5",
 } as const;
 
