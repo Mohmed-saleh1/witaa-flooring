@@ -224,7 +224,18 @@ export async function getSettings(): Promise<PublicSettings> {
 }
 
 export async function listCategoriesAdmin() {
-  return db.select().from(categories).orderBy(asc(categories.sortOrder));
+  const [rows, counts] = await Promise.all([
+    db.select().from(categories).orderBy(asc(categories.sortOrder), asc(categories.slug)),
+    db
+      .select({ categoryId: products.categoryId, value: count() })
+      .from(products)
+      .groupBy(products.categoryId),
+  ]);
+  const totals = new Map(counts.map((row) => [row.categoryId, Number(row.value)]));
+  return rows.map((row) => ({
+    ...row,
+    productCount: totals.get(row.id) ?? 0,
+  }));
 }
 
 export async function listProductsAdmin() {
@@ -272,6 +283,7 @@ export async function getProjectAdmin(id: string) {
 export async function listInquiriesAdmin() {
   return db.query.inquiries.findMany({
     orderBy: [desc(inquiries.createdAt)],
+    with: { product: true, solution: true },
   });
 }
 

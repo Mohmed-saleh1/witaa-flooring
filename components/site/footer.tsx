@@ -18,8 +18,7 @@ export function Footer({ settings, hasProjects }: { settings: PublicSettings; ha
       <footer className="mt-auto bg-charcoal text-ivory">
         <Container className="grid gap-12 py-16 md:grid-cols-3 md:py-24">
           <div>
-            <Logo tone="ivory" size="lg" />
-            <p className="mt-6 max-w-xs text-lg text-ivory/90">{brand.slogan}</p>
+            <Logo size="lg" />
           </div>
           <nav aria-label="تذييل" className="flex flex-col gap-2">
             {items.map((item) => (

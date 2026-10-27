@@ -12,7 +12,7 @@ export function Header({ hasProjects }: { hasProjects: boolean }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur relative">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 md:px-8">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-2 md:px-8">
         <Link href="/" className="min-w-fit">
           <Logo />
         </Link>

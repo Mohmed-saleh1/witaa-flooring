@@ -113,3 +113,12 @@ export function IconChevron({ className }: { className?: string }) {
     </Glyph>
   );
 }
+
+export function IconPlus({ className }: { className?: string }) {
+  return (
+    <Glyph className={className}>
+      <path d="M12 5v14" />
+      <path d="M5 12h14" />
+    </Glyph>
+  );
+}
