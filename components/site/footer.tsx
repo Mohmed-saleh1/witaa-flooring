@@ -30,7 +30,7 @@ export function Footer({ settings, hasProjects }: { settings: PublicSettings; ha
     <>
       <footer className="mt-auto bg-charcoal text-ivory">
         <div aria-hidden className="h-px bg-gradient-to-r from-transparent via-taupe/80 to-transparent" />
-        <Container className="grid items-end gap-10 border-b border-ivory/10 py-14 md:py-20 lg:grid-cols-[minmax(0,1.35fr)_auto] lg:gap-16">
+        <Container className="flex flex-col gap-8 border-b border-ivory/10 py-14 md:flex-row md:items-end md:justify-between md:py-16">
           <div>
             <p className="flex items-center gap-3 text-sm text-taupe">
               <span className="h-px w-10 bg-taupe" aria-hidden />
@@ -39,18 +39,18 @@ export function Footer({ settings, hasProjects }: { settings: PublicSettings; ha
             <p className="mt-5 max-w-xl text-4xl font-medium leading-snug md:text-5xl">{brand.slogan}</p>
             <p className="mt-4 max-w-lg text-lg leading-relaxed text-ivory/75">نقرأ المكان قبل أن نثبّت المادة.</p>
           </div>
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row lg:w-52 lg:flex-col">
-            <Button href="/contact?intent=quote" variant="inverse" className="w-full">
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <Button href="/contact?intent=quote" variant="inverse" className="w-full sm:w-auto">
               اطلب عرض سعر
             </Button>
-            <Button href="/contact?intent=consult" variant="inverseOutline" className="w-full">
+            <Button href="/contact?intent=consult" variant="inverseOutline" className="w-full sm:w-auto">
               تواصل مع مستشار
             </Button>
           </div>
         </Container>
 
         <Container className="grid gap-12 py-14 md:grid-cols-2 md:py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
-          <div>
+          <div className="md:col-span-2 lg:col-span-1">
             <Logo size="lg" className="mix-blend-lighten" />
             <p className="mt-6 max-w-xs text-sm leading-relaxed text-ivory/70">
               {brand.name} بيت لحلول الأرضيات. المادة قرار معماري، يُقرأ مع المساحة وطريقة استخدامها.
@@ -64,10 +64,10 @@ export function Footer({ settings, hasProjects }: { settings: PublicSettings; ha
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="flex items-center justify-between gap-4 py-3 text-ivory/85 transition-colors duration-200 hover:text-ivory"
+                    className="flex items-center gap-4 py-3 text-ivory/85 transition-colors duration-200 hover:text-ivory"
                   >
+                    <span className="font-latin w-6 text-xs text-taupe">{String(index + 1).padStart(2, "0")}</span>
                     <span>{item.label}</span>
-                    <span className="font-latin text-xs text-taupe">{String(index + 1).padStart(2, "0")}</span>
                   </Link>
                 </li>
               ))}
@@ -78,7 +78,7 @@ export function Footer({ settings, hasProjects }: { settings: PublicSettings; ha
             <p className="text-xs text-taupe">تواصل</p>
             <dl className="mt-4 divide-y divide-ivory/10 border-y border-ivory/10">
               {contacts.map((item) => (
-                <div key={item.label} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-4 py-3 text-sm">
+                <div key={item.label} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 py-3 text-sm">
                   <dt className="text-taupe">{item.label}</dt>
                   <dd className={item.latin ? "font-latin text-end" : undefined} dir={item.latin ? "ltr" : undefined}>
                     {item.href ? (
@@ -99,7 +99,7 @@ export function Footer({ settings, hasProjects }: { settings: PublicSettings; ha
           </div>
         </Container>
 
-        <Container className="flex flex-col gap-2 border-t border-ivory/10 py-6 text-sm text-ivory/55 sm:flex-row sm:items-center sm:justify-between">
+        <Container className="flex flex-col gap-2 border-t border-ivory/10 py-6 text-sm text-ivory/55 sm:flex-row sm:items-center sm:justify-between sm:pe-36">
           <p>
             © {year} {brand.name}. جميع الحقوق محفوظة.
           </p>

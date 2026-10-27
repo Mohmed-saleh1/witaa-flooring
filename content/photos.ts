@@ -1,42 +1,119 @@
-/** Unsplash photographs used as atmospheric references, not as وِطاء projects. */
-export function unsplash(id: string, width = 1800) {
-  return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=75`;
+import type { GalleryImage } from "@/lib/types";
+import { localized } from "@/lib/text";
+
+/** Product photography in `public/witaa`, served from the site. */
+function shots(folder: string, files: string[], alt: string): GalleryImage[] {
+  return files.map((file) => ({
+    src: `/witaa/${folder}/${file}`,
+    alt: localized(alt),
+  }));
 }
 
-export const scenePhotos: Record<string, string> = {
-  hero: unsplash("photo-1600210492486-724fe5c67fb0"),
-  parquet: unsplash("photo-1601760561233-ce085e1e4a53"),
-  carpet: unsplash("photo-1582618941813-affa4f219d9f"),
-  "rubber-flooring": unsplash("photo-1534438327276-14e5300c3a48"),
-  vinyl: unsplash("photo-1519494026892-80bbd2d6fd0d"),
-  "artificial-grass": unsplash("photo-1464226184884-fa280b87c399"),
-  homes: unsplash("photo-1600607687939-ce8a6c25118c"),
-  mosques: unsplash("photo-1540567736792-f78f6242e4e0"),
-  offices: unsplash("photo-1497366216548-37526070297c"),
-  healthcare: unsplash("photo-1517120026326-d87759a7b63b"),
-  gyms: unsplash("photo-1571902943202-507ec2618e8f"),
-  stables: unsplash("photo-1553284965-83fd3e82fa5a"),
-  children: unsplash("photo-1575783970733-1aaedde1db74"),
-  outdoor: unsplash("photo-1558904541-efa843a96f01"),
-  hospitality: unsplash("photo-1566073771259-6a8506099945"),
-  commercial: unsplash("photo-1441986300917-64674bd600d8"),
+function coverFirst(images: GalleryImage[], index: number): GalleryImage[] {
+  if (images.length < 2) return images;
+  const start = index % images.length;
+  return [...images.slice(start), ...images.slice(0, start)];
+}
+
+const parquet = shots(
+  "باركيه",
+  ["باركيه 1.png", "باركيه 2.png", "باركيه 3.jpeg", "باركيه 4.jpeg"],
+  "أرضية باركيه خشبية",
+);
+
+const carpet = shots(
+  "بلاطات موكيت",
+  ["بلاط.jpeg", "بلاطك.jpeg", "بلاط22.jpeg", "بلاط 5.jpg", "بلاط 5.jpeg"],
+  "بلاط موكيت",
+);
+
+const rubberGym = shots(
+  "رابر",
+  ["رابر - جيم.jpg", "رابر جيم 2.jpg", "رابر - جيم 3.jpg", "رابر - جيم 4.jpg", "0584947a99e8840fefef54165e6c378d.webp"],
+  "أرضية مطاطية لصالة رياضية",
+);
+
+const rubberStable = shots(
+  "رابر",
+  [
+    "horse-mat-unique-03_800x.webp",
+    "horse-mat-unique-56_800x.webp",
+    "equifloor-50cm-rubber-stable-mats-milndavie-farm-riding-centre-02.jpg",
+  ],
+  "أرضية مطاطية للاصطبل",
+);
+
+const vinyl = shots(
+  "فينيل",
+  ["فينيل.webp", "فينيلل.jpeg", "فينل.webp", "IMG_9724.webp", "IMG_9725.webp", "0840379a03.webp"],
+  "أرضية فينيل",
+);
+
+const vinylCare = shots(
+  "فينيل",
+  ["hospital-vinyl-flooring-servic-20250709142103486.jpg", "فينيل.webp", "IMG_9724.webp", "IMG_9725.webp"],
+  "أرضية فينيل لمنشأة صحية",
+);
+
+const grass = shots("عشب", ["عشب صناعي 1.jpeg", "عشب صناعي 2.jpeg", "عشب صناعي 3.jpeg"], "عشب صناعي");
+
+const foam = shots("فوم", ["فوم.jpeg", "فوم 1.webp", "فوم2.jpeg"], "أرضية فوم");
+
+export const sceneGalleries: Record<string, GalleryImage[]> = {
+  hero: parquet,
+  parquet,
+  carpet,
+  "rubber-flooring": [...rubberGym, ...rubberStable],
+  vinyl,
+  "artificial-grass": grass,
+  homes: parquet,
+  mosques: coverFirst(carpet, 1),
+  offices: carpet,
+  healthcare: vinylCare,
+  gyms: rubberGym,
+  stables: rubberStable,
+  children: foam,
+  outdoor: grass,
+  hospitality: coverFirst(parquet, 2),
+  commercial: vinyl,
 };
 
+export const scenePhotos: Record<string, string> = Object.fromEntries(
+  Object.entries(sceneGalleries).flatMap(([slug, images]) => (images[0] ? [[slug, images[0].src]] : [])),
+);
+
 export const sceneAlt: Record<string, string> = {
-  hero: "غرفة معيشة معاصرة بأرضية دافئة وضوء طبيعي",
-  parquet: "غرفة جلوس بأرضية باركيه خشبية",
-  carpet: "ممر واسع مفروش يُستخدم للعبور والوقوف",
-  "rubber-flooring": "صالة رياضية بأرضية تتحمل التدريب",
-  vinyl: "منشأة صحية بأرضية عملية وسهلة العناية",
-  "artificial-grass": "مساحة خضراء خارجية",
-  homes: "منزل حديث تظهر فيه الأرضية مع الأثاث",
-  mosques: "قاعة مسجد مفروشة بالموكيت",
-  offices: "مكتب مفتوح بأرضية هادئة",
-  healthcare: "ممر في منشأة صحية",
-  gyms: "صالة تدريب بأرضية رياضية",
-  stables: "خيل في مساحة خارجية قريبة من الاصطبل",
-  children: "مساحة لعب للأطفال",
-  outdoor: "حديقة خضراء",
-  hospitality: "ردهة فندق",
-  commercial: "مساحة تجارية بحركة يومية",
+  hero: "أرضية باركيه خشبية بتفاصيل العروق واللون",
+  parquet: "أرضية باركيه خشبية",
+  carpet: "بلاط موكيت",
+  "rubber-flooring": "أرضية مطاطية في صالة رياضية",
+  vinyl: "أرضية فينيل",
+  "artificial-grass": "عشب صناعي في مساحة خارجية",
+  homes: "أرضية باركيه للمنازل",
+  mosques: "بلاط موكيت للمساحات الواسعة",
+  offices: "بلاط موكيت للمكاتب",
+  healthcare: "أرضية فينيل في منشأة صحية",
+  gyms: "أرضية مطاطية لصالة تدريب",
+  stables: "أرضية مطاطية للاصطبل",
+  children: "أرضية فوم لمساحات الأطفال",
+  outdoor: "عشب صناعي للحدائق",
+  hospitality: "أرضية باركيه للضيافة",
+  commercial: "أرضية فينيل للمساحات التجارية",
 };
+
+function isPlaceholder(src?: string | null) {
+  if (!src?.trim()) return true;
+  return src.includes("images.unsplash.com");
+}
+
+/** Folder photography for a known material or space. Custom uploads stay in place. */
+export function catalogGallery(slug: string, stored: GalleryImage[] = []): GalleryImage[] {
+  const own = stored.filter((image) => !isPlaceholder(image.src));
+  if (own.length) return own;
+  return sceneGalleries[slug] ?? [];
+}
+
+export function catalogPhoto(slug: string, stored?: string | null): string | null {
+  if (!isPlaceholder(stored)) return stored ?? null;
+  return scenePhotos[slug] || stored || null;
+}

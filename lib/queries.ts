@@ -9,6 +9,7 @@ import {
   settings,
   solutions,
 } from "@/db/schema";
+import { catalogGallery, catalogPhoto } from "@/content/photos";
 import { localized } from "@/lib/text";
 import type {
   PublicCategory,
@@ -24,7 +25,7 @@ function toCategory(row: typeof categories.$inferSelect): PublicCategory {
     slug: row.slug,
     name: row.name,
     description: row.description,
-    image: row.image,
+    image: catalogPhoto(row.slug, row.image),
     sortOrder: row.sortOrder,
   };
 }
@@ -70,7 +71,7 @@ function toSolution(row: typeof solutions.$inferSelect): PublicSolution {
     name: row.name,
     description: row.description,
     requirements: row.requirements,
-    images: row.images,
+    images: catalogGallery(row.slug, row.images),
     sortOrder: row.sortOrder,
   };
 }
@@ -134,7 +135,7 @@ function toProduct(
     specifications: row.specifications,
     sizes: row.sizes,
     colors: row.colors,
-    images: row.images,
+    images: catalogGallery(row.category.slug, row.images),
     applications: row.applications,
     priceSar: row.priceSar,
     availability: row.availability,
