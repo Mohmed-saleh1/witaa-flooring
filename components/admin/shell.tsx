@@ -19,7 +19,7 @@ export function AdminShell({
         <div className="h-1 bg-taupe" aria-hidden />
         <div className="px-5 pt-6 pb-4 lg:pt-7">
           <Link href="/admin" className="inline-flex rounded-md">
-            <Logo tone="ivory" size="sm" />
+            <Logo size="sm" />
           </Link>
           <p className="mt-3 truncate text-sm text-taupe">{name}</p>
         </div>

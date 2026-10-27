@@ -190,6 +190,17 @@ export const projectProductsRelations = relations(projectProducts, ({ one }) => 
   }),
 }));
 
+export const inquiriesRelations = relations(inquiries, ({ one }) => ({
+  product: one(products, {
+    fields: [inquiries.productId],
+    references: [products.id],
+  }),
+  solution: one(solutions, {
+    fields: [inquiries.solutionId],
+    references: [solutions.id],
+  }),
+}));
+
 export const projectSolutionsRelations = relations(projectSolutions, ({ one }) => ({
   project: one(projects, {
     fields: [projectSolutions.projectId],

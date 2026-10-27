@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { sceneAlt, scenePhotos } from "@/content/photos";
+import { sceneAlt, sceneGalleries, scenePhotos } from "@/content/photos";
 import { b2b, brand, faq, story } from "@/content/site";
 import { ar } from "@/lib/text";
 import type { PublicCategory, PublicProduct, PublicProject, PublicSettings, PublicSolution } from "@/lib/types";
@@ -25,6 +25,21 @@ export function HomePage({
   const highlightedSolutions = solutions.slice(0, 6);
   const [leadCategory, ...restCategories] = categories;
   const leadSolution = highlightedSolutions[0];
+  const usedPhotos = new Set<string>();
+  const photoFor = (slug: string, preferred?: string | null) => {
+    const gallery = sceneGalleries[slug] ?? [];
+    const options = [...new Set([preferred, ...gallery.map((image) => image.src)].filter((src): src is string => Boolean(src)))];
+    const chosen = options.find((src) => !usedPhotos.has(src)) ?? options[0] ?? null;
+    if (chosen) usedPhotos.add(chosen);
+    return chosen;
+  };
+  const heroImage = photoFor("hero", scenePhotos.hero);
+  const categoryImages = new Map(categories.map((category) => [category.id, photoFor(category.slug, category.image)]));
+  const leadSolutionImage = leadSolution ? photoFor(leadSolution.slug, leadSolution.images[0]?.src) : null;
+  const featuredImage = featured ? photoFor(featured.category.slug, featured.images[0]?.src) : null;
+  const solutionImages = new Map(
+    highlightedSolutions.map((solution) => [solution.id, photoFor(solution.slug, solution.images[0]?.src)]),
+  );
 
   return (
     <>
@@ -62,7 +77,7 @@ export function HomePage({
             <MaterialFrame
               slug="hero"
               label={brand.slogan}
-              image={scenePhotos.hero}
+              image={heroImage}
               alt={sceneAlt.hero}
               priority
               className="frame-zoom min-h-[58vh] rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)] lg:min-h-[calc(100svh-7.75rem)]"
@@ -76,12 +91,12 @@ export function HomePage({
           <Container>
             <SectionHeading label="المواد" title="ما الذي نختاره للأرض" href="/products" action="كل المنتجات" />
             <div className="mt-12">
-              <CategoryCard category={leadCategory} featured />
+              <CategoryCard category={leadCategory} image={categoryImages.get(leadCategory.id)} featured />
             </div>
             {restCategories.length ? (
               <div className="mt-10 grid gap-10 sm:grid-cols-2">
                 {restCategories.map((category) => (
-                  <CategoryCard key={category.id} category={category} />
+                  <CategoryCard key={category.id} category={category} image={categoryImages.get(category.id)} />
                 ))}
               </div>
             ) : null}
@@ -98,7 +113,7 @@ export function HomePage({
                 <MaterialFrame
                   slug={leadSolution.slug}
                   label={ar(leadSolution.name)}
-                  image={leadSolution.images[0]?.src}
+                  image={leadSolutionImage}
                   alt={ar(leadSolution.images[0]?.alt, ar(leadSolution.name))}
                   className="frame-zoom min-h-[22rem] rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)] lg:min-h-[32rem]"
                 />
@@ -131,7 +146,7 @@ export function HomePage({
             <MaterialFrame
               slug={featured.slug}
               label={ar(featured.category.name)}
-              image={featured.images[0]?.src}
+              image={featuredImage}
               alt={ar(featured.name)}
               className="frame-zoom min-h-[28rem] rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
             />
@@ -190,7 +205,7 @@ export function HomePage({
                       <MaterialFrame
                         slug={solution.slug}
                         label={ar(solution.name)}
-                        image={solution.images[0]?.src}
+                        image={solutionImages.get(solution.id)}
                         alt={ar(solution.images[0]?.alt, ar(solution.name))}
                         className="frame-zoom min-h-52 rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
                       />

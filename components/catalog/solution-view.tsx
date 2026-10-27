@@ -4,6 +4,7 @@ import { siteUrl, whatsappHref } from "@/lib/format";
 import { ar } from "@/lib/text";
 import type { PublicProduct, PublicSettings, PublicSolution } from "@/lib/types";
 import { EmptyState, ProductCard } from "@/components/catalog/cards";
+import { Gallery } from "@/components/catalog/gallery";
 import { InquiryForm } from "@/components/catalog/inquiry-form";
 import { Button } from "@/components/ui/button";
 import { Container, SectionLabel } from "@/components/ui/container";
@@ -68,6 +69,18 @@ export function SolutionView({
           </div>
         </Container>
       </header>
+
+      {solution.images.length > 1 ? (
+        <section className="py-12 md:py-16">
+          <Container>
+            <SectionLabel>الصور</SectionLabel>
+            <h2 className="text-3xl font-medium">من صور المادة</h2>
+            <div className="mt-8">
+              <Gallery images={solution.images} name={name} slug={solution.slug} />
+            </div>
+          </Container>
+        </section>
+      ) : null}
 
       {solution.requirements.length ? (
         <section className="py-20 md:py-28">

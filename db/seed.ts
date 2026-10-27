@@ -8,7 +8,7 @@ async function seed() {
   const { adminUsers, categories, settings, solutions } = await import("@/db/schema");
   const { hashPassword } = await import("@/lib/password");
   const { localized } = await import("@/lib/text");
-  const { scenePhotos } = await import("@/content/photos");
+  const { catalogGallery, scenePhotos } = await import("@/content/photos");
 
   const categoryRows = [
     {
@@ -183,8 +183,7 @@ async function seed() {
   ];
 
   for (const row of solutionRows) {
-    const src = scenePhotos[row.slug];
-    const images = src ? [{ src, alt: row.name }] : [];
+    const images = catalogGallery(row.slug).map((image) => ({ ...image, alt: row.name }));
     await db
       .insert(solutions)
       .values({ ...row, images })
