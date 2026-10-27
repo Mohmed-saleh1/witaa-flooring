@@ -7,6 +7,8 @@ import { Container } from "@/components/ui/container";
 import { getPublishedProject } from "@/lib/queries";
 import { ar } from "@/lib/text";
 
+export const instant = false;
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const project = await getPublishedProject(slug);

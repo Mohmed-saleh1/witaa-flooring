@@ -5,6 +5,8 @@ import { SolutionView } from "@/components/catalog/solution-view";
 import { getPublishedProducts, getSettings, getSolutionBySlug, getSolutions } from "@/lib/queries";
 import { ar } from "@/lib/text";
 
+export const instant = false;
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const solution = await getSolutionBySlug(slug);

@@ -2,6 +2,8 @@ import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { getPublishedProjects, getSettings } from "@/lib/queries";
 
+export const instant = false;
+
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [settings, projects] = await Promise.all([getSettings(), getPublishedProjects()]);
 
