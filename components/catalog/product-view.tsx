@@ -100,15 +100,15 @@ export function ProductView({
               <Button href="#request" variant={whatsapp ? "outline" : "primary"} className="w-full">
                 أرسل بياناتك
               </Button>
-              <div className="grid grid-cols-2 gap-3">
-                <Button href={sampleHref} variant="outline" className="w-full">
-                  اطلب عينة
-                </Button>
-                <Button href={quoteHref} variant="outline" className="w-full">
-                  عرض سعر
-                </Button>
-              </div>
             </div>
+            <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <Link href={sampleHref} className="text-accent">
+                اطلب عينة
+              </Link>
+              <Link href={quoteHref} className="text-accent">
+                اطلب عرض سعر
+              </Link>
+            </p>
             <p className="mt-4 text-sm text-muted">لا يتم الدفع داخل الموقع. الفريق يكمل معك الكمية والمدينة.</p>
           </aside>
           <div className="space-y-14 lg:col-start-1 lg:row-start-2">
