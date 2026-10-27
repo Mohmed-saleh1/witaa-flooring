@@ -10,7 +10,7 @@ import { sceneAlt, scenePhotos } from "@/content/photos";
 import { whatsappHref } from "@/lib/format";
 import { intentLabels } from "@/lib/labels";
 import { cn } from "@/lib/cn";
-import { getSettings, getSolutions } from "@/lib/queries";
+import { getPublishedProducts, getSettings, getSolutions } from "@/lib/queries";
 import { ar } from "@/lib/text";
 import type { InquiryIntent } from "@/lib/types";
 
@@ -59,7 +59,7 @@ const intentOrder: InquiryIntent[] = ["consult", "quote", "sample", "buy"];
 export default function ContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ intent?: string; solution?: string }>;
+  searchParams: Promise<{ intent?: string; solution?: string; product?: string }>;
 }) {
   return (
     <Suspense fallback={<Container className="py-16">جارٍ تجهيز النموذج…</Container>}>
@@ -71,15 +71,20 @@ export default function ContactPage({
 async function ContactBody({
   searchParams,
 }: {
-  searchParams: Promise<{ intent?: string; solution?: string }>;
+  searchParams: Promise<{ intent?: string; solution?: string; product?: string }>;
 }) {
   const params = await searchParams;
   const intent = isIntent(params.intent) ? params.intent : "consult";
-  const [settings, solutions] = await Promise.all([getSettings(), getSolutions()]);
+  const [settings, solutions, products] = await Promise.all([getSettings(), getSolutions(), getPublishedProducts()]);
   const solution = solutions.find((item) => item.slug === params.solution);
+  const product = products.find((item) => item.slug === params.product);
   const whatsapp = whatsappHref(settings.whatsappNumber, [
     "مرحبًا وِطاء،",
-    solution ? `أود الحديث عن ${ar(solution.name)}` : "أود الاستفسار عن حلول الأرضيات.",
+    product
+      ? `أود الحديث عن ${ar(product.name)}`
+      : solution
+        ? `أود الحديث عن ${ar(solution.name)}`
+        : "أود الاستفسار عن حلول الأرضيات.",
   ]);
   const details = [
     { label: "العنوان", value: ar(settings.address) },
@@ -105,13 +110,22 @@ async function ContactBody({
                 <span className="font-medium">{ar(solution.name)}</span>
               </Link>
             ) : null}
+            {product ? (
+              <Link
+                href={`/products/${product.slug}`}
+                className="mt-6 inline-flex items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-sm"
+              >
+                <span className="text-taupe">بخصوص</span>
+                <span className="font-medium">{ar(product.name)}</span>
+              </Link>
+            ) : null}
             <nav aria-label="نوع الطلب" className="mt-8 grid gap-3 sm:grid-cols-2">
               {intentOrder.map((key, index) => {
                 const current = key === intent;
                 return (
                   <Link
                     key={key}
-                    href={intentHref(key, solution?.slug)}
+                    href={intentHref(key, solution?.slug, product?.slug)}
                     aria-current={current ? "page" : undefined}
                     className={cn(
                       "rounded-lg border p-4 transition-colors",
@@ -139,9 +153,10 @@ async function ContactBody({
           </div>
           <div className="lg:sticky lg:top-24">
             <InquiryForm
-              key={`${intent}:${solution?.id ?? "general"}`}
+              key={`${intent}:${solution?.id ?? "general"}:${product?.id ?? "none"}`}
               intent={intent}
               solutionId={solution?.id}
+              productId={product?.id}
               title="أرسل بياناتك"
               intro="الاسم والجوال يكفيان لنبدأ. لا يتم الدفع داخل الموقع."
               columns
@@ -211,9 +226,10 @@ async function ContactBody({
   );
 }
 
-function intentHref(intent: InquiryIntent, solution?: string) {
+function intentHref(intent: InquiryIntent, solution?: string, product?: string) {
   const query = new URLSearchParams({ intent });
   if (solution) query.set("solution", solution);
+  if (product) query.set("product", product);
   return `/contact?${query.toString()}`;
 }
 

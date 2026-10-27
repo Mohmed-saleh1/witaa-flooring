@@ -6,7 +6,13 @@ import { ProductView } from "@/components/catalog/product-view";
 import { Container } from "@/components/ui/container";
 import { MaterialFrame } from "@/components/ui/media";
 import { sceneGalleries } from "@/content/photos";
-import { getCategoryBySlug, getPublishedProduct, getPublishedProducts, getSettings } from "@/lib/queries";
+import {
+  getCategoryBySlug,
+  getPublishedProduct,
+  getPublishedProducts,
+  getPublishedProjects,
+  getSettings,
+} from "@/lib/queries";
 import { ar } from "@/lib/text";
 
 export const instant = false;
@@ -28,8 +34,24 @@ export default async function ProductOrCategoryPage({ params }: { params: Promis
   const { slug } = await params;
   const product = await getPublishedProduct(slug);
   if (product) {
-    const settings = await getSettings();
-    return <ProductView product={product} settings={settings} />;
+    const [settings, catalog, projects] = await Promise.all([
+      getSettings(),
+      getPublishedProducts(),
+      getPublishedProjects(),
+    ]);
+    const sameCategory = catalog.filter(
+      (item) => item.id !== product.id && item.category.slug === product.category.slug,
+    );
+    const related = (sameCategory.length ? sameCategory : catalog.filter((item) => item.id !== product.id)).slice(0, 3);
+    return (
+      <ProductView
+        product={product}
+        settings={settings}
+        related={related}
+        relatedLabel={sameCategory.length ? "من نفس التصنيف" : "مواد أخرى"}
+        projects={projects.filter((project) => project.products.some((item) => item.id === product.id)).slice(0, 3)}
+      />
+    );
   }
 
   const category = await getCategoryBySlug(slug);
