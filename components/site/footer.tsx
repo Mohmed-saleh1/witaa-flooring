@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import { brand } from "@/content/site";
 import { whatsappHref } from "@/lib/format";
 import { navItems } from "@/lib/labels";
@@ -8,12 +9,18 @@ import { Logo } from "@/components/site/logo";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 
-export function Footer({ settings, hasProjects }: { settings: PublicSettings; hasProjects: boolean }) {
+async function copyrightYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}
+
+export async function Footer({ settings, hasProjects }: { settings: PublicSettings; hasProjects: boolean }) {
   const whatsapp = whatsappHref(settings.whatsappNumber, ["مرحبًا وِطاء، أود الاستفسار عن حلول الأرضيات."]);
   const items = navItems.map((item) =>
     item.href === "/projects" && !hasProjects ? { ...item, label: "تطبيقات وحلول" } : item,
   );
-  const year = new Date().getFullYear();
+  const year = await copyrightYear();
   const contacts = [
     settings.address.ar ? { label: "العنوان", value: ar(settings.address) } : null,
     settings.contactPhone
