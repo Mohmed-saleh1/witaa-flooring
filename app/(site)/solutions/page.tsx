@@ -27,9 +27,6 @@ export default async function SolutionsPage() {
                 الحل هو المساحة أو الاستخدام، لا مجموعة شكلية. اختر المكان، ثم اقرأ ما يحتاجه قبل أن ترى المواد.
               </p>
             </div>
-            <p className="max-w-sm text-sm text-muted">
-              كل صفحة تشرح الاحتياج، وتعرض المواد المرتبطة به، وتفتح طلب عرض السعر من السياق نفسه.
-            </p>
           </div>
           {solutions.length ? (
             <nav aria-label="فهرس الحلول" className="mt-10 flex flex-wrap gap-2">

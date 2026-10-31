@@ -15,11 +15,9 @@ async function copyrightYear() {
   return new Date().getFullYear();
 }
 
-export async function Footer({ settings, hasProjects }: { settings: PublicSettings; hasProjects: boolean }) {
+export async function Footer({ settings }: { settings: PublicSettings }) {
   const whatsapp = whatsappHref(settings.whatsappNumber, ["مرحبًا وِطاء، أود الاستفسار عن حلول الأرضيات."]);
-  const items = navItems.map((item) =>
-    item.href === "/projects" && !hasProjects ? { ...item, label: "تطبيقات وحلول" } : item,
-  );
+  const items = navItems;
   const year = await copyrightYear();
   const contacts = [
     settings.address.ar ? { label: "العنوان", value: ar(settings.address) } : null,

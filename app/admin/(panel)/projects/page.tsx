@@ -126,7 +126,7 @@ async function ProjectArchive({ searchParams }: { searchParams: Promise<ProjectS
 
           {publishedCount === 0 ? (
             <p className="mt-4 rounded-lg border border-[#c4a574] bg-[#fbf6ee] px-4 py-3 text-sm text-warning">
-              لا مشروع منشور بعد. الموقع يعرض «تطبيقات وحلول» إلى أن يُنشر عمل حقيقي.
+              لا مشروع منشور بعد. انشر عملًا منفّذًا ليظهر في صفحة المشاريع.
             </p>
           ) : null}
 
@@ -214,7 +214,7 @@ async function ProjectArchive({ searchParams }: { searchParams: Promise<ProjectS
             <p className="text-sm text-taupe">الأرشيف فارغ</p>
             <h2 className="mt-3 text-3xl font-medium">أضف أول مشروع</h2>
             <p className="mt-3 text-sm leading-relaxed text-ivory/75">
-              الموقع يعرض «تطبيقات وحلول» إلى أن يُنشر عمل حقيقي تم توريده أو تنفيذه.
+              أضف عملًا تم توريده أو تنفيذه، ثم انشره ليظهر في صفحة المشاريع.
             </p>
             <Link
               href="/admin/projects/new"

@@ -37,9 +37,6 @@ export function HomePage({
   const categoryImages = new Map(categories.map((category) => [category.id, photoFor(category.slug, category.image)]));
   const leadSolutionImage = leadSolution ? photoFor(leadSolution.slug, leadSolution.images[0]?.src) : null;
   const featuredImage = featured ? photoFor(featured.category.slug, featured.images[0]?.src) : null;
-  const solutionImages = new Map(
-    highlightedSolutions.map((solution) => [solution.id, photoFor(solution.slug, solution.images[0]?.src)]),
-  );
 
   return (
     <>
@@ -180,48 +177,18 @@ export function HomePage({
         </Container>
       </section>
 
-      <section className="py-20 md:py-28">
-        <Container>
-          {projects.length ? (
-            <>
-              <SectionHeading label="المشاريع" title="أماكن اكتملت" href="/projects" action="كل المشاريع" />
-              <div className="mt-12 grid gap-10 md:grid-cols-2">
-                {projects.slice(0, 4).map((project) => (
-                  <ProjectCard key={project.id} project={project} />
-                ))}
-              </div>
-            </>
-          ) : (
-            <>
-              <Eyebrow>تطبيقات وحلول</Eyebrow>
-              <h2 className="max-w-2xl text-3xl font-medium leading-snug md:text-5xl">المساحات التي نجهّز لها الأرضية</h2>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
-                لا نعرض مشاريع قبل تنفيذها. هذه التطبيقات هي المساحات التي تُختار لها المواد، ويمكن ربط كل حل بالمنتجات المناسبة.
-              </p>
-              {solutions.length ? (
-                <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {solutions.slice(0, 6).map((solution) => (
-                    <Link key={solution.id} href={`/solutions/${solution.slug}`} className="group block">
-                      <MaterialFrame
-                        slug={solution.slug}
-                        label={ar(solution.name)}
-                        image={solutionImages.get(solution.id)}
-                        alt={ar(solution.images[0]?.alt, ar(solution.name))}
-                        className="frame-zoom min-h-52 rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
-                      />
-                      <h3 className="mt-4 text-xl font-medium transition-colors group-hover:text-accent">{ar(solution.name)}</h3>
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <Button href="/solutions" variant="outline" className="mt-8">
-                  كل الحلول
-                </Button>
-              )}
-            </>
-          )}
-        </Container>
-      </section>
+      {projects.length ? (
+        <section className="py-20 md:py-28">
+          <Container>
+            <SectionHeading label="المشاريع" title="أماكن اكتملت" href="/projects" action="كل المشاريع" />
+            <div className="mt-12 grid gap-10 md:grid-cols-2">
+              {projects.slice(0, 4).map((project) => (
+                <ProjectCard key={project.id} project={project} />
+              ))}
+            </div>
+          </Container>
+        </section>
+      ) : null}
 
       <section className="bg-surface py-20 md:py-28">
         <Container>

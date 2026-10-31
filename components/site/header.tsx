@@ -5,10 +5,8 @@ import { Logo } from "@/components/site/logo";
 import { MobileNav } from "@/components/site/mobile-nav";
 import { SearchDialog } from "@/components/site/search-dialog";
 
-export function Header({ hasProjects }: { hasProjects: boolean }) {
-  const items = navItems.map((item) =>
-    item.href === "/projects" && !hasProjects ? { ...item, label: "تطبيقات وحلول" } : item,
-  );
+export function Header() {
+  const items = navItems;
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur relative">

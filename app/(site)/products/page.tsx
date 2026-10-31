@@ -8,7 +8,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "المنتجات",
-  description: "أرضيات خشبية، موكيت، أرضيات مطاطية، فينيل، وعشب صناعي من وِطاء.",
+  description: "أرضيات خشبية، بلاط موكيت، أرضيات مطاطية، فينيل، وعشب صناعي من وِطاء.",
 };
 
 export default function ProductsPage({

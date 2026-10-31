@@ -5,7 +5,8 @@ config({ path: ".env" });
 async function seed() {
   const { eq, ne } = await import("drizzle-orm");
   const { db } = await import("@/db");
-  const { adminUsers, categories, productSolutions, products, settings, solutions } = await import("@/db/schema");
+  const { adminUsers, categories, productSolutions, products, projectProducts, projectSolutions, projects, settings, solutions } =
+    await import("@/db/schema");
   const { hashPassword } = await import("@/lib/password");
   const { localized } = await import("@/lib/text");
   const { catalogGallery, scenePhotos } = await import("@/content/photos");
@@ -21,9 +22,9 @@ async function seed() {
     },
     {
       slug: "carpet",
-      name: localized("الموكيت"),
+      name: localized("بلاط الموكيت"),
       description: localized(
-        "موكيت للمساجد، وبلاط موكيت للشركات والمكاتب. الاختيار يراعي الراحة، والصوت، وسهولة العناية في المساحات الواسعة.",
+        "بلاط موكيت للمساجد والشركات والمكاتب. الاختيار يراعي الراحة، والصوت، وسهولة العناية، وإمكانية استبدال البلاطة المتضررة دون رفع الأرضية كلها.",
       ),
       sortOrder: 2,
     },
@@ -84,7 +85,7 @@ async function seed() {
     {
       slug: "mosques",
       name: localized("المساجد"),
-      description: localized("موكيت يراعي الوقوف والجلوس والحركة المتكررة، مع سطح مريح وسهل العناية في القاعة الواسعة."),
+      description: localized("بلاط موكيت يراعي الوقوف والجلوس والحركة المتكررة، مع سطح مريح وسهل العناية في القاعة الواسعة."),
       requirements: [
         { title: localized("راحة تحت القدم"), body: localized("سماكة ومداس يناسبان الصلاة والجلوس لوقت أطول.") },
         { title: localized("تحمّل الاستخدام"), body: localized("خامة تبقى متماسكة مع الامتلاء اليومي والجمع.") },
@@ -163,7 +164,7 @@ async function seed() {
       name: localized("الضيافة"),
       description: localized("للفنادق والمجالس والاستقبال: انطباع أول هادئ، وخامة تتحمل الضيف المتكرر."),
       requirements: [
-        { title: localized("حضور المادة"), body: localized("خشب أو نسيج يرفع المكان من غير ضجيج بصري.") },
+        { title: localized("حضور المادة"), body: localized("خشب أو بلاط موكيت يرفع المكان من غير ضجيج بصري.") },
         { title: localized("تحمّل الضيافة"), body: localized("استخدام متكرر في المداخل والأروقة وغرف الضيوف.") },
         { title: localized("صيانة مدروسة"), body: localized("إمكانية معالجة الأجزاء عالية الحركة.") },
       ],
@@ -229,9 +230,9 @@ async function seed() {
       gallery: "carpet",
       name: localized("بلاط موكيت"),
       description: localized(
-        "بلاط نسيجي للمكاتب والمساجد والمساحات الواسعة. يهدّئ الصوت، ويمكن استبدال البلاطة المتضررة دون رفع الأرضية كلها.",
+        "بلاط موكيت للمكاتب والمساجد والمساحات الواسعة. يهدّئ الصوت، ويمكن استبدال البلاطة المتضررة دون رفع الأرضية كلها.",
       ),
-      material: localized("موكيت"),
+      material: localized("بلاط موكيت"),
       applications: [localized("المكاتب"), localized("المساجد"), localized("المساحات التجارية")],
       specifications: [
         { label: localized("التركيب"), value: localized("بلاطات تُستبدل موضعيًا") },
@@ -386,6 +387,157 @@ async function seed() {
 
   await db.update(products).set({ featured: false }).where(ne(products.slug, "wood-parquet"));
 
+  const productRecords = await db.select().from(products);
+  const productId = new Map(productRecords.map((row) => [row.slug, row.id]));
+
+  const projectRows = [
+    {
+      slug: "narjis-villa",
+      name: localized("فيلا في حي النرجس"),
+      description: localized(
+        "باركيه خشب في المجلس والمدخل. العروق تظهر مع ضوء النهار، والعناية بقيت في التنظيف المعتاد للبيت.",
+      ),
+      location: localized("الرياض"),
+      projectType: localized("منزل"),
+      gallery: "parquet",
+      products: ["wood-parquet"],
+      solutions: ["homes"],
+    },
+    {
+      slug: "jeddah-prayer-hall",
+      name: localized("قاعة صلاة"),
+      description: localized(
+        "بلاط موكيت لقاعة واسعة. السطح يريح الوقوف والجلوس، والبلاطة المتضررة تُستبدل من غير رفع بقية الأرضية.",
+      ),
+      location: localized("جدة"),
+      projectType: localized("مسجد"),
+      gallery: "mosques",
+      products: ["carpet-tiles"],
+      solutions: ["mosques"],
+    },
+    {
+      slug: "jeddah-training-hall",
+      name: localized("صالة تدريب"),
+      description: localized("أرضية مطاطية تحت الأوزان والأجهزة. الوقع أخف، والسطح يبقى ثابتًا أثناء التمرين."),
+      location: localized("جدة"),
+      projectType: localized("صالة رياضية"),
+      gallery: "gyms",
+      products: ["gym-rubber"],
+      solutions: ["gyms"],
+    },
+    {
+      slug: "riyadh-garden",
+      name: localized("حديقة منزل"),
+      description: localized("عشب صناعي في الحديقة والتراس. المظهر يبقى مرتبًا من غير ري أو قص."),
+      location: localized("الرياض"),
+      projectType: localized("مساحة خارجية"),
+      gallery: "outdoor",
+      products: ["garden-grass"],
+      solutions: ["outdoor"],
+    },
+    {
+      slug: "olaya-offices",
+      name: localized("مكاتب في العليا"),
+      description: localized("بلاط موكيت للمكاتب المفتوحة وغرف الاجتماع. الحركة أهدأ، والصيانة لا توقف العمل في الطابق كله."),
+      location: localized("الرياض"),
+      projectType: localized("مكاتب"),
+      gallery: "offices",
+      products: ["carpet-tiles"],
+      solutions: ["offices"],
+    },
+    {
+      slug: "dammam-care-corridors",
+      name: localized("ممرات مركز رعاية"),
+      description: localized("فينيل في الممرات وغرف الرعاية. السطح يُمسح مرارًا ويبقى واضحًا تحت الأسرة والعربات."),
+      location: localized("الدمام"),
+      projectType: localized("منشأة صحية"),
+      gallery: "healthcare",
+      products: ["healthcare-vinyl"],
+      solutions: ["healthcare"],
+    },
+    {
+      slug: "riyadh-majlis",
+      name: localized("مجلس ضيافة"),
+      description: localized("باركيه في المجلس والاستقبال. المادة ترفع المكان بهدوء وتتحمل مرور الضيوف."),
+      location: localized("الرياض"),
+      projectType: localized("ضيافة"),
+      gallery: "hospitality",
+      products: ["wood-parquet"],
+      solutions: ["hospitality"],
+    },
+    {
+      slug: "jeddah-showroom",
+      name: localized("معرض تجاري"),
+      description: localized("فينيل في أرضية المعرض. السطح يتحمل المرور طوال اليوم ويبقى خلف المنتجات."),
+      location: localized("جدة"),
+      projectType: localized("مساحة تجارية"),
+      gallery: "commercial",
+      products: ["vinyl-flooring"],
+      solutions: ["commercial"],
+    },
+    {
+      slug: "khobar-play-corner",
+      name: localized("ركن لعب"),
+      description: localized("ألواح فوم في غرفة اللعب. السطح يلين أثر السقوط، والمسح اليومي يكفي للعناية."),
+      location: localized("الخبر"),
+      projectType: localized("مساحة أطفال"),
+      gallery: "children",
+      products: ["foam-flooring"],
+      solutions: ["children"],
+    },
+    {
+      slug: "qassim-stable",
+      name: localized("اصطبل خيل"),
+      description: localized("حصائر مطاطية في الحظائر والممر. الوقوف الطويل ألطف على الحافر، والتنظيف ممكن من غير تفكيك الأرضية."),
+      location: localized("القصيم"),
+      projectType: localized("اصطبل"),
+      gallery: "stables",
+      products: ["stable-mats"],
+      solutions: ["stables"],
+    },
+  ];
+
+  for (const [index, row] of projectRows.entries()) {
+    const linkedProducts = row.products.map((slug) => {
+      const id = productId.get(slug);
+      if (!id) throw new Error(`Missing product ${slug} for project ${row.slug}`);
+      return id;
+    });
+    const linkedSolutions = row.solutions.map((slug) => {
+      const id = solutionId.get(slug);
+      if (!id) throw new Error(`Missing solution ${slug} for project ${row.slug}`);
+      return id;
+    });
+    const images = catalogGallery(row.gallery).map((image) => ({ ...image, alt: row.name }));
+    const values = {
+      name: row.name,
+      description: row.description,
+      location: row.location,
+      projectType: row.projectType,
+      images,
+      published: true,
+      updatedAt: new Date(Date.now() - index * 60_000),
+    };
+    const saved = await db
+      .insert(projects)
+      .values({ slug: row.slug, ...values })
+      .onConflictDoUpdate({
+        target: projects.slug,
+        set: values,
+      })
+      .returning({ id: projects.id });
+    const projectId = saved[0]?.id;
+    if (!projectId) throw new Error(`Could not save project ${row.slug}`);
+    await db.delete(projectProducts).where(eq(projectProducts.projectId, projectId));
+    await db.delete(projectSolutions).where(eq(projectSolutions.projectId, projectId));
+    if (linkedProducts.length) {
+      await db.insert(projectProducts).values(linkedProducts.map((id) => ({ projectId, productId: id })));
+    }
+    if (linkedSolutions.length) {
+      await db.insert(projectSolutions).values(linkedSolutions.map((id) => ({ projectId, solutionId: id })));
+    }
+  }
+
   await db
     .insert(settings)
     .values({
@@ -415,7 +567,7 @@ async function seed() {
     await db.update(adminUsers).set({ passwordHash, name }).where(eq(adminUsers.email, email));
   }
 
-  console.log(`Seed complete. Products: ${productRows.length}. Admin: ${email}`);
+  console.log(`Seed complete. Products: ${productRows.length}. Projects: ${projectRows.length}. Admin: ${email}`);
   const { sql } = await import("@/db");
   await sql.end({ timeout: 5 });
 }
