@@ -103,16 +103,20 @@ export function DetailBand({
   return (
     <section className={surface ? "bg-surface py-16 md:py-24" : "border-t border-border py-16 md:py-24"}>
       <Container>
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-3xl font-medium md:text-4xl">{title}</h2>
-          {href && action ? (
-            <Link href={href} className="text-sm text-accent">
-              {action}
-            </Link>
-          ) : null}
-        </div>
-        <Reveal className="mt-10">{children}</Reveal>
+        <Reveal>
+          <Eyebrow>{eyebrow}</Eyebrow>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="text-3xl font-medium md:text-4xl">{title}</h2>
+            {href && action ? (
+              <Link href={href} className="link-accent text-sm text-accent">
+                {action}
+              </Link>
+            ) : null}
+          </div>
+        </Reveal>
+        <Reveal className="mt-10" delayMs={90}>
+          {children}
+        </Reveal>
       </Container>
     </section>
   );

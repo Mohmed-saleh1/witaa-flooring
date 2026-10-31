@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Container, SectionLabel } from "@/components/ui/container";
+import { Reveal } from "@/components/ui/reveal";
 import { getPublishedProducts, getSolutions } from "@/lib/queries";
 import { ar } from "@/lib/text";
 
@@ -36,8 +37,11 @@ async function SearchResults({ searchParams }: { searchParams: Promise<{ q?: str
 
   return (
     <Container className="py-14 md:py-20">
-      <SectionLabel>بحث</SectionLabel>
-      <h1 className="text-4xl font-medium">نتائج البحث</h1>
+      <Reveal>
+        <SectionLabel>بحث</SectionLabel>
+        <h1 className="text-4xl font-medium">نتائج البحث</h1>
+      </Reveal>
+      <Reveal delayMs={80}>
       <form action="/search" className="field mt-6 max-w-xl">
         <label htmlFor="q">كلمة البحث</label>
         <input id="q" name="q" defaultValue={query} />
@@ -45,38 +49,47 @@ async function SearchResults({ searchParams }: { searchParams: Promise<{ q?: str
           بحث
         </button>
       </form>
+      </Reveal>
       {!query ? <p className="mt-8 text-muted">اكتب اسم مادة أو مساحة.</p> : null}
       {query && !productHits.length && !solutionHits.length ? (
         <p className="mt-8 text-muted">لا توجد نتائج مطابقة. جرّب كلمة أقصر أو انتقل إلى الحلول.</p>
       ) : null}
       {solutionHits.length ? (
-        <section className="mt-12">
-          <h2 className="text-2xl font-medium">الحلول</h2>
-          <ul className="mt-4 space-y-3">
-            {solutionHits.map((solution) => (
-              <li key={solution.id}>
-                <Link href={`/solutions/${solution.slug}`} className="text-lg hover:text-accent">
-                  {ar(solution.name)}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Reveal className="mt-12">
+          <section>
+            <h2 className="text-2xl font-medium">الحلول</h2>
+            <ul className="mt-4 space-y-3">
+              {solutionHits.map((solution, index) => (
+                <li key={solution.id}>
+                  <Reveal delayMs={index * 50} variant="in">
+                    <Link href={`/solutions/${solution.slug}`} className="text-lg hover:text-accent">
+                      {ar(solution.name)}
+                    </Link>
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </Reveal>
       ) : null}
       {productHits.length ? (
-        <section className="mt-12">
-          <h2 className="text-2xl font-medium">المنتجات</h2>
-          <ul className="mt-4 space-y-3">
-            {productHits.map((product) => (
-              <li key={product.id}>
-                <Link href={`/products/${product.slug}`} className="text-lg hover:text-accent">
-                  {ar(product.name)}
-                </Link>
-                <p className="text-sm text-muted">{ar(product.category.name)}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Reveal className="mt-12">
+          <section>
+            <h2 className="text-2xl font-medium">المنتجات</h2>
+            <ul className="mt-4 space-y-3">
+              {productHits.map((product, index) => (
+                <li key={product.id}>
+                  <Reveal delayMs={index * 50} variant="in">
+                    <Link href={`/products/${product.slug}`} className="text-lg hover:text-accent">
+                      {ar(product.name)}
+                    </Link>
+                    <p className="text-sm text-muted">{ar(product.category.name)}</p>
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </Reveal>
       ) : null}
     </Container>
   );

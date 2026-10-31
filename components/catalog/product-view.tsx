@@ -221,14 +221,16 @@ export function ProductView({
             </p>
             <p className="mt-4 text-sm leading-relaxed text-muted">لا يتم الدفع داخل الموقع. الفريق يكمل معك الكمية والمدينة.</p>
           </aside>
+          </Reveal>
         </div>
       </Container>
 
       {product.solutions.length ? (
         <DetailBand eyebrow="الحلول" title="مساحات تناسب هذه المادة">
           <ul className="grid gap-8 md:grid-cols-2">
-            {product.solutions.map((solution) => (
+            {product.solutions.map((solution, index) => (
               <li key={solution.id}>
+                <Reveal delayMs={(index % 2) * 90}>
                 <ResourceCard
                   href={`/solutions/${solution.slug}`}
                   slug={solution.slug}
@@ -237,6 +239,7 @@ export function ProductView({
                   title={ar(solution.name)}
                   body={ar(solution.description)}
                 />
+                </Reveal>
               </li>
             ))}
           </ul>
@@ -252,8 +255,10 @@ export function ProductView({
           surface
         >
           <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-            {related.map((item) => (
-              <ProductCard key={item.id} product={item} />
+            {related.map((item, index) => (
+              <Reveal key={item.id} delayMs={(index % 3) * 80}>
+                <ProductCard product={item} />
+              </Reveal>
             ))}
           </div>
         </DetailBand>
@@ -262,8 +267,10 @@ export function ProductView({
       {projects.length ? (
         <DetailBand eyebrow="المشاريع" title="ظهرت في" href="/projects" action="كل المشاريع">
           <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-            {projects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+            {projects.map((project, index) => (
+              <Reveal key={project.id} delayMs={(index % 3) * 80}>
+                <ProjectCard project={project} />
+              </Reveal>
             ))}
           </div>
         </DetailBand>

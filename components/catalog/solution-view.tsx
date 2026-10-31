@@ -9,6 +9,7 @@ import { Gallery } from "@/components/catalog/gallery";
 import { InquiryForm } from "@/components/catalog/inquiry-form";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { Reveal } from "@/components/ui/reveal";
 
 export function SolutionView({
   solution,
@@ -61,21 +62,26 @@ export function SolutionView({
       <DetailFacts
         items={[
           {
-            label: "الاحتياج",
-            value: solution.requirements.length ? `${solution.requirements.length} نقاط` : "يُحدَّد مع المشروع",
+            label: "ما يُراعى",
+            value: solution.requirements.length ? (
+              <span className="font-latin">{solution.requirements.length}</span>
+            ) : (
+              "يُحدَّد مع المشروع"
+            ),
           },
           {
-            label: "المواد",
-            value: products.length ? `${products.length}` : "تُقترح مع الطلب",
+            label: "المواد المرتبطة",
+            value: products.length ? <span className="font-latin">{products.length}</span> : "تُقترح مع الطلب",
           },
         ]}
       />
 
       {solution.images.length > 1 ? (
         <Container className="py-14 md:py-20">
-          <Eyebrow>الصور</Eyebrow>
-          <h2 className="text-3xl font-medium">من صور المساحة</h2>
-          <div className="mt-8">
+          <Reveal>
+            <Eyebrow>الصور</Eyebrow>
+            <h2 className="text-3xl font-medium">من صور المساحة</h2>
+            <div className="mt-8">
             <Gallery
               images={solution.images}
               name={name}
@@ -83,26 +89,31 @@ export function SolutionView({
               controls
               frameClassName="min-h-[22rem] md:min-h-[34rem]"
             />
-          </div>
+            </div>
+          </Reveal>
         </Container>
       ) : null}
 
       {solution.requirements.length ? (
         <section className="border-t border-border py-16 md:py-24">
           <Container className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:items-start">
-            <div className="lg:sticky lg:top-28">
+            <Reveal className="lg:sticky lg:top-28">
+            <div>
               <Eyebrow>الاحتياج</Eyebrow>
               <h2 className="text-3xl font-medium md:text-4xl">ما الذي تحتاجه هذه المساحة</h2>
               <p className="mt-4 text-muted">الاختيار يبدأ من طريقة استخدام {name}، ثم ننتقل إلى المادة التي تحقق ذلك.</p>
             </div>
+            </Reveal>
             <ol className="divide-y divide-border border-y border-border">
               {solution.requirements.map((requirement, index) => (
-                <li key={ar(requirement.title)} className="grid gap-3 py-6 sm:grid-cols-[4rem_1fr]">
-                  <span className="font-latin text-sm text-accent">{String(index + 1).padStart(2, "0")}</span>
-                  <div>
-                    <h3 className="text-xl font-medium">{ar(requirement.title)}</h3>
-                    <p className="mt-2 leading-relaxed text-muted">{ar(requirement.body)}</p>
-                  </div>
+                <li key={ar(requirement.title)} className="solution-row py-6">
+                  <Reveal delayMs={index * 70} variant="in" className="grid gap-3 sm:grid-cols-[4rem_1fr]">
+                    <span className="font-latin text-sm text-accent">{String(index + 1).padStart(2, "0")}</span>
+                    <div>
+                      <h3 className="text-xl font-medium">{ar(requirement.title)}</h3>
+                      <p className="mt-2 leading-relaxed text-muted">{ar(requirement.body)}</p>
+                    </div>
+                  </Reveal>
                 </li>
               ))}
             </ol>
@@ -116,8 +127,10 @@ export function SolutionView({
         </p>
         {products.length ? (
           <div className="mt-10 grid gap-10 md:grid-cols-2">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {products.map((product, index) => (
+              <Reveal key={product.id} delayMs={(index % 2) * 90}>
+                <ProductCard product={product} />
+              </Reveal>
             ))}
           </div>
         ) : (
@@ -165,16 +178,17 @@ export function SolutionView({
       {others.length ? (
         <DetailBand eyebrow="مساحات أخرى" title="حلول قريبة">
           <div className="grid gap-8 md:grid-cols-3">
-            {others.slice(0, 3).map((item) => (
-              <ResourceCard
-                key={item.id}
-                href={`/solutions/${item.slug}`}
-                slug={item.slug}
-                image={item.images[0]?.src}
-                kicker="حل"
-                title={ar(item.name)}
-                body={ar(item.description)}
-              />
+            {others.slice(0, 3).map((item, index) => (
+              <Reveal key={item.id} delayMs={index * 90}>
+                <ResourceCard
+                  href={`/solutions/${item.slug}`}
+                  slug={item.slug}
+                  image={item.images[0]?.src}
+                  kicker="حل"
+                  title={ar(item.name)}
+                  body={ar(item.description)}
+                />
+              </Reveal>
             ))}
           </div>
         </DetailBand>

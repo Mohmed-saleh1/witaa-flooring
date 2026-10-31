@@ -74,7 +74,7 @@ export function HomePage({
               </nav>
             ) : null}
           </EnterSequence>
-          <div className="p-3 sm:p-5 lg:py-6 lg:pe-6 lg:ps-2">
+          <Reveal variant="start" className="p-3 sm:p-5 lg:py-6 lg:pe-6 lg:ps-2">
             {heroImages.length > 1 ? (
               <HeroCarousel
                 images={heroImages}
@@ -91,7 +91,7 @@ export function HomePage({
                 className="frame-zoom min-h-[58vh] rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)] lg:min-h-[calc(100svh-7.75rem)]"
               />
             )}
-          </div>
+          </Reveal>
         </div>
       </section>
 

@@ -6,6 +6,7 @@ import { Gallery } from "@/components/catalog/gallery";
 import { ProductView } from "@/components/catalog/product-view";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { Reveal } from "@/components/ui/reveal";
 import { sceneGalleries } from "@/content/photos";
 import {
   getCategoryBySlug,
@@ -90,18 +91,22 @@ export default async function ProductOrCategoryPage({ params }: { params: Promis
       />
       {images.length > 1 ? (
         <Container className="py-14 md:py-20">
-          <Eyebrow>الصور</Eyebrow>
-          <h2 className="text-3xl font-medium">من صور المادة</h2>
-          <div className="mt-8">
-            <Gallery images={images} name={name} slug={category.slug} controls frameClassName="min-h-[22rem] md:min-h-[34rem]" />
-          </div>
+          <Reveal>
+            <Eyebrow>الصور</Eyebrow>
+            <h2 className="text-3xl font-medium">من صور المادة</h2>
+            <div className="mt-8">
+              <Gallery images={images} name={name} slug={category.slug} controls frameClassName="min-h-[22rem] md:min-h-[34rem]" />
+            </div>
+          </Reveal>
         </Container>
       ) : null}
       <Container className={images.length > 1 ? "pb-14 md:pb-20" : "py-14 md:py-20"}>
         {products.length ? (
           <div className="grid gap-10 md:grid-cols-2">
-            {products.map((item) => (
-              <ProductCard key={item.id} product={item} />
+            {products.map((item, index) => (
+              <Reveal key={item.id} delayMs={(index % 2) * 90}>
+                <ProductCard product={item} />
+              </Reveal>
             ))}
           </div>
         ) : (

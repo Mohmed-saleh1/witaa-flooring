@@ -173,18 +173,22 @@ async function ContactBody({
       {details.length || whatsapp ? (
         <section className="border-b border-border/80 bg-surface">
           <Container className="grid gap-8 py-8 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
-            {details.map((item) => (
-              <div key={item.label}>
+            {details.map((item, index) => (
+              <Reveal key={item.label} variant="in" delayMs={index * 60}>
+              <div>
                 <p className="text-sm text-taupe">{item.label}</p>
                 <p className={cn("mt-1", item.latin && "font-latin")}>
                   {item.href ? <a href={item.href}>{item.value}</a> : item.value}
                 </p>
               </div>
+              </Reveal>
             ))}
             {whatsapp ? (
-              <Button href={whatsapp} variant="outline" className="w-fit">
-                افتح واتساب
-              </Button>
+              <Reveal variant="in" delayMs={details.length * 60}>
+                <Button href={whatsapp} variant="outline" className="w-fit">
+                  افتح واتساب
+                </Button>
+              </Reveal>
             ) : null}
           </Container>
         </section>

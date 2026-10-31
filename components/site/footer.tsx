@@ -8,6 +8,7 @@ import type { PublicSettings } from "@/lib/types";
 import { Logo } from "@/components/site/logo";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { Reveal } from "@/components/ui/reveal";
 
 async function copyrightYear() {
   "use cache";
@@ -36,6 +37,7 @@ export async function Footer({ settings }: { settings: PublicSettings }) {
       <footer className="mt-auto bg-charcoal text-ivory">
         <div aria-hidden className="h-px bg-gradient-to-r from-transparent via-taupe/80 to-transparent" />
         <Container className="flex flex-col gap-8 border-b border-ivory/10 py-14 md:flex-row md:items-end md:justify-between md:py-16">
+          <Reveal>
           <div>
             <p className="flex items-center gap-3 text-sm text-taupe">
               <span className="h-px w-10 bg-taupe" aria-hidden />
@@ -44,6 +46,8 @@ export async function Footer({ settings }: { settings: PublicSettings }) {
             <p className="mt-5 max-w-xl text-4xl font-medium leading-snug md:text-5xl">{brand.slogan}</p>
             <p className="mt-4 max-w-lg text-lg leading-relaxed text-ivory/75">نقرأ المكان قبل أن نثبّت المادة.</p>
           </div>
+          </Reveal>
+          <Reveal delayMs={120}>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Button href="/contact?intent=quote" variant="inverse" className="w-full sm:w-auto">
               اطلب عرض سعر
@@ -52,16 +56,20 @@ export async function Footer({ settings }: { settings: PublicSettings }) {
               تواصل مع مستشار
             </Button>
           </div>
+          </Reveal>
         </Container>
 
         <Container className="grid gap-12 py-14 md:grid-cols-2 md:py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
-          <div className="md:col-span-2 lg:col-span-1">
-            <Logo size="lg" className="mix-blend-lighten" />
-            <p className="mt-6 max-w-xs text-sm leading-relaxed text-ivory/70">
-              {brand.name} بيت لحلول الأرضيات. المادة قرار معماري، يُقرأ مع المساحة وطريقة استخدامها.
-            </p>
-          </div>
+          <Reveal className="md:col-span-2 lg:col-span-1">
+            <div>
+              <Logo size="lg" className="mix-blend-lighten" />
+              <p className="mt-6 max-w-xs text-sm leading-relaxed text-ivory/70">
+                {brand.name} بيت لحلول الأرضيات. المادة قرار معماري، يُقرأ مع المساحة وطريقة استخدامها.
+              </p>
+            </div>
+          </Reveal>
 
+          <Reveal delayMs={80}>
           <nav aria-label="تذييل">
             <p className="text-xs text-taupe">تصفح</p>
             <ul className="mt-4 divide-y divide-ivory/10 border-y border-ivory/10">
@@ -78,7 +86,9 @@ export async function Footer({ settings }: { settings: PublicSettings }) {
               ))}
             </ul>
           </nav>
+          </Reveal>
 
+          <Reveal delayMs={140}>
           <div>
             <p className="text-xs text-taupe">تواصل</p>
             <dl className="mt-4 divide-y divide-ivory/10 border-y border-ivory/10">
@@ -102,6 +112,7 @@ export async function Footer({ settings }: { settings: PublicSettings }) {
               ))}
             </dl>
           </div>
+          </Reveal>
         </Container>
 
         <Container className="flex flex-col gap-2 border-t border-ivory/10 py-6 text-sm text-ivory/55 sm:flex-row sm:items-center sm:justify-between sm:pe-36">
