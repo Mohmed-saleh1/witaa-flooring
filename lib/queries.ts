@@ -149,6 +149,7 @@ function toProduct(
         slug: solution.slug,
         name: solution.name,
         description: solution.description,
+        image: catalogGallery(solution.slug, solution.images)[0]?.src ?? null,
       })),
   };
 }
@@ -160,7 +161,7 @@ export async function getPublishedProjects() {
   const rows = await db.query.projects.findMany({
     where: eq(projects.published, true),
     with: {
-      projectProducts: { with: { product: true } },
+      projectProducts: { with: { product: { with: { category: true } } } },
       projectSolutions: { with: { solution: true } },
     },
     orderBy: [desc(projects.updatedAt)],
@@ -175,7 +176,7 @@ export async function getPublishedProject(slug: string) {
   const row = await db.query.projects.findFirst({
     where: and(eq(projects.slug, slug), eq(projects.published, true)),
     with: {
-      projectProducts: { with: { product: true } },
+      projectProducts: { with: { product: { with: { category: true } } } },
       projectSolutions: { with: { solution: true } },
     },
   });
@@ -184,7 +185,9 @@ export async function getPublishedProject(slug: string) {
 
 function toProject(
   row: typeof projects.$inferSelect & {
-    projectProducts: Array<{ product: typeof products.$inferSelect }>;
+    projectProducts: Array<{
+      product: typeof products.$inferSelect & { category: typeof categories.$inferSelect | null };
+    }>;
     projectSolutions: Array<{ solution: typeof solutions.$inferSelect }>;
   },
 ): PublicProject {
@@ -199,11 +202,18 @@ function toProject(
     products: row.projectProducts
       .map((link) => link.product)
       .filter((product) => product.published)
-      .map((product) => ({ id: product.id, slug: product.slug, name: product.name })),
+      .map((product) => ({
+        id: product.id,
+        slug: product.slug,
+        name: product.name,
+        image: catalogGallery(product.category?.slug ?? product.slug, product.images)[0]?.src ?? null,
+      })),
     solutions: row.projectSolutions.map((link) => ({
       id: link.solution.id,
       slug: link.solution.slug,
       name: link.solution.name,
+      description: link.solution.description,
+      image: catalogGallery(link.solution.slug, link.solution.images)[0]?.src ?? null,
     })),
   };
 }

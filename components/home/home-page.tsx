@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeroCarousel } from "@/components/home/hero-carousel";
 import { sceneAlt, sceneGalleries, scenePhotos } from "@/content/photos";
 import { b2b, brand, faq, story } from "@/content/site";
 import { ar } from "@/lib/text";
@@ -7,6 +8,7 @@ import { CategoryCard, ProductCard, ProjectCard } from "@/components/catalog/car
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { MaterialFrame } from "@/components/ui/media";
+import { Reveal } from "@/components/ui/reveal";
 import { cn } from "@/lib/cn";
 
 export function HomePage({
@@ -33,6 +35,7 @@ export function HomePage({
     if (chosen) usedPhotos.add(chosen);
     return chosen;
   };
+  const heroImages = sceneGalleries.hero ?? [];
   const heroImage = photoFor("hero", scenePhotos.hero);
   const categoryImages = new Map(categories.map((category) => [category.id, photoFor(category.slug, category.image)]));
   const leadSolutionImage = leadSolution ? photoFor(leadSolution.slug, leadSolution.images[0]?.src) : null;
@@ -71,14 +74,22 @@ export function HomePage({
             ) : null}
           </div>
           <div className="p-3 sm:p-5 lg:py-6 lg:pe-6 lg:ps-2">
-            <MaterialFrame
-              slug="hero"
-              label={brand.slogan}
-              image={heroImage}
-              alt={sceneAlt.hero}
-              priority
-              className="frame-zoom min-h-[58vh] rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)] lg:min-h-[calc(100svh-7.75rem)]"
-            />
+            {heroImages.length > 1 ? (
+              <HeroCarousel
+                images={heroImages}
+                label={brand.slogan}
+                className="min-h-[58vh] rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)] lg:min-h-[calc(100svh-7.75rem)]"
+              />
+            ) : (
+              <MaterialFrame
+                slug="hero"
+                label={brand.slogan}
+                image={heroImage}
+                alt={sceneAlt.hero}
+                priority
+                className="frame-zoom min-h-[58vh] rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)] lg:min-h-[calc(100svh-7.75rem)]"
+              />
+            )}
           </div>
         </div>
       </section>
@@ -86,17 +97,21 @@ export function HomePage({
       {leadCategory ? (
         <section className="py-20 md:py-28">
           <Container>
-            <SectionHeading label="المواد" title="ما الذي نختاره للأرض" href="/products" action="كل المنتجات" />
-            <div className="mt-12">
-              <CategoryCard category={leadCategory} image={categoryImages.get(leadCategory.id)} featured />
-            </div>
-            {restCategories.length ? (
-              <div className="mt-10 grid gap-10 sm:grid-cols-2">
-                {restCategories.map((category) => (
-                  <CategoryCard key={category.id} category={category} image={categoryImages.get(category.id)} />
-                ))}
+            <Reveal>
+              <SectionHeading label="المواد" title="ما الذي نختاره للأرض" href="/products" action="كل المنتجات" />
+              <div className="mt-12">
+                <CategoryCard category={leadCategory} image={categoryImages.get(leadCategory.id)} featured />
               </div>
-            ) : null}
+              {restCategories.length ? (
+                <div className="mt-10 grid gap-10 sm:grid-cols-2">
+                  {restCategories.map((category, index) => (
+                    <Reveal key={category.id} delayMs={index * 80}>
+                      <CategoryCard category={category} image={categoryImages.get(category.id)} />
+                    </Reveal>
+                  ))}
+                </div>
+              ) : null}
+            </Reveal>
           </Container>
         </section>
       ) : null}
@@ -104,35 +119,39 @@ export function HomePage({
       {leadSolution ? (
         <section className="bg-surface py-20 md:py-28">
           <Container>
-            <SectionHeading label="المساحات" title="أيًا كان المكان، هناك أرضية تناسبه" href="/solutions" action="كل الحلول" />
-            <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
-              <div className="lg:sticky lg:top-24">
-                <MaterialFrame
-                  slug={leadSolution.slug}
-                  label={ar(leadSolution.name)}
-                  image={leadSolutionImage}
-                  alt={ar(leadSolution.images[0]?.alt, ar(leadSolution.name))}
-                  className="frame-zoom min-h-[22rem] rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)] lg:min-h-[32rem]"
-                />
-              </div>
-              <ol className="divide-y divide-border border-y border-border">
-                {highlightedSolutions.map((solution, index) => (
-                  <li key={solution.id}>
-                    <Link
-                      href={`/solutions/${solution.slug}`}
-                      className="group grid grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 py-5 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] sm:items-center"
-                    >
+            <Reveal>
+              <SectionHeading label="المساحات" title="أيًا كان المكان، هناك أرضية تناسبه" href="/solutions" action="كل الحلول" />
+              <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
+                <div className="lg:sticky lg:top-24">
+                  <MaterialFrame
+                    slug={leadSolution.slug}
+                    label={ar(leadSolution.name)}
+                    image={leadSolutionImage}
+                    alt={ar(leadSolution.images[0]?.alt, ar(leadSolution.name))}
+                    className="frame-zoom min-h-[22rem] rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)] lg:min-h-[32rem]"
+                  />
+                </div>
+                <ol className="divide-y divide-border border-y border-border">
+                  {highlightedSolutions.map((solution, index) => (
+                    <li key={solution.id}>
+                      <Link
+                        href={`/solutions/${solution.slug}`}
+                        className="solution-row group grid grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 py-5 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] sm:items-center"
+                      >
                       <span className="font-latin pt-1 text-sm text-taupe sm:pt-0">{String(index + 1).padStart(2, "0")}</span>
                       <span className="min-w-0">
                         <span className="block text-xl font-medium transition-colors group-hover:text-accent">{ar(solution.name)}</span>
                         <span className="mt-1 block text-sm leading-relaxed text-muted">{ar(solution.description)}</span>
                       </span>
-                      <span className="col-start-2 text-sm text-accent sm:col-start-auto">عرض الحل</span>
+                      <span className="col-start-2 text-sm text-accent transition-transform duration-200 group-hover:-translate-x-0.5 sm:col-start-auto">
+                        عرض الحل
+                      </span>
                     </Link>
                   </li>
                 ))}
               </ol>
             </div>
+            </Reveal>
           </Container>
         </section>
       ) : null}
@@ -140,38 +159,46 @@ export function HomePage({
       {featured ? (
         <section className="py-20 md:py-28">
           <Container className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-            <MaterialFrame
-              slug={featured.slug}
-              label={ar(featured.category.name)}
-              image={featuredImage}
-              alt={ar(featured.name)}
-              className="frame-zoom min-h-[28rem] rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
-            />
-            <div>
-              <Eyebrow>مادة مختارة</Eyebrow>
-              <h2 className="text-3xl font-medium leading-snug md:text-5xl">{ar(featured.name)}</h2>
-              <p className="mt-3 text-sm text-taupe">{ar(featured.category.name)}</p>
-              <p className="mt-6 text-lg leading-relaxed text-muted">{ar(featured.description)}</p>
-              <Button href={`/products/${featured.slug}`} className="mt-8">
-                اقرأ عن المادة
-              </Button>
-            </div>
+            <Reveal>
+              <MaterialFrame
+                slug={featured.slug}
+                label={ar(featured.category.name)}
+                image={featuredImage}
+                alt={ar(featured.name)}
+                className="frame-zoom min-h-[28rem] rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
+              />
+            </Reveal>
+            <Reveal delayMs={120}>
+              <div>
+                <Eyebrow>مادة مختارة</Eyebrow>
+                <h2 className="text-3xl font-medium leading-snug md:text-5xl">{ar(featured.name)}</h2>
+                <p className="mt-3 text-sm text-taupe">{ar(featured.category.name)}</p>
+                <p className="mt-6 text-lg leading-relaxed text-muted">{ar(featured.description)}</p>
+                <Button href={`/products/${featured.slug}`} className="mt-8">
+                  اقرأ عن المادة
+                </Button>
+              </div>
+            </Reveal>
           </Container>
         </section>
       ) : null}
 
       <section className="bg-charcoal py-20 text-ivory md:py-28">
         <Container>
-          <Eyebrow onDark>{brand.slogan}</Eyebrow>
-          <h2 className="max-w-3xl text-3xl font-medium leading-snug md:text-5xl">{story.title}</h2>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ivory/80">{story.body}</p>
+          <Reveal>
+            <Eyebrow onDark>{brand.slogan}</Eyebrow>
+            <h2 className="max-w-3xl text-3xl font-medium leading-snug md:text-5xl">{story.title}</h2>
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ivory/80">{story.body}</p>
+          </Reveal>
           <div className="mt-14 grid gap-px overflow-hidden rounded-lg bg-ivory/15 md:grid-cols-3">
             {story.points.map((point, index) => (
-              <div key={point.title} className="bg-charcoal p-6 md:p-8">
+              <Reveal key={point.title} delayMs={index * 90} className="bg-charcoal">
+                <div className="story-panel h-full p-6 md:p-8">
                 <p className="font-latin text-sm text-taupe">{String(index + 1).padStart(2, "0")}</p>
                 <h3 className="mt-4 text-2xl font-medium">{point.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-ivory/75">{point.body}</p>
-              </div>
+                </div>
+              </Reveal>
             ))}
           </div>
         </Container>
@@ -180,19 +207,24 @@ export function HomePage({
       {projects.length ? (
         <section className="py-20 md:py-28">
           <Container>
-            <SectionHeading label="المشاريع" title="أماكن اكتملت" href="/projects" action="كل المشاريع" />
-            <div className="mt-12 grid gap-10 md:grid-cols-2">
-              {projects.slice(0, 4).map((project) => (
-                <ProjectCard key={project.id} project={project} />
-              ))}
-            </div>
+            <Reveal>
+              <SectionHeading label="المشاريع" title="أماكن اكتملت" href="/projects" action="كل المشاريع" />
+              <div className="mt-12 grid gap-10 md:grid-cols-2">
+                {projects.slice(0, 4).map((project, index) => (
+                  <Reveal key={project.id} delayMs={index * 80}>
+                    <ProjectCard project={project} />
+                  </Reveal>
+                ))}
+              </div>
+            </Reveal>
           </Container>
         </section>
       ) : null}
 
       <section className="bg-surface py-20 md:py-28">
         <Container>
-          <div className="grid overflow-hidden rounded-lg border border-border bg-background lg:grid-cols-[1.25fr_0.75fr]">
+          <Reveal>
+          <div className="grid overflow-hidden rounded-lg border border-border bg-background transition-shadow duration-300 hover:shadow-[0_22px_48px_rgb(36_35_33/10%)] lg:grid-cols-[1.25fr_0.75fr]">
             <div className="p-8 md:p-12">
               <Eyebrow>للمهنيين</Eyebrow>
               <h2 className="max-w-xl text-3xl font-medium leading-snug md:text-5xl">{b2b.title}</h2>
@@ -210,11 +242,13 @@ export function HomePage({
               </Button>
             </div>
           </div>
+          </Reveal>
         </Container>
       </section>
 
       <section className="py-20 md:py-24">
         <Container className="max-w-3xl">
+          <Reveal>
           <Eyebrow>أسئلة قصيرة</Eyebrow>
           <h2 className="text-3xl font-medium md:text-4xl">قبل أن تقرر</h2>
           <div className="mt-8 divide-y divide-border border-y border-border">
@@ -223,6 +257,7 @@ export function HomePage({
             ))}
             <FaqItem question="ما المناطق التي يتم التوصيل إليها؟" answer={ar(settings.deliveryNote)} />
           </div>
+          </Reveal>
         </Container>
       </section>
     </>
@@ -245,7 +280,7 @@ function SectionHeading({ label, title, href, action }: { label: string; title: 
         <Eyebrow>{label}</Eyebrow>
         <h2 className="max-w-2xl text-3xl font-medium leading-snug md:text-5xl">{title}</h2>
       </div>
-      <Link href={href} className="shrink-0 pb-1 text-sm text-accent">
+      <Link href={href} className="link-accent shrink-0 pb-1 text-sm text-accent">
         {action}
       </Link>
     </div>

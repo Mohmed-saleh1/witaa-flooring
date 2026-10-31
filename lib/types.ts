@@ -63,7 +63,7 @@ export type PublicProduct = {
   availability: Availability;
   featured: boolean;
   category: PublicCategory;
-  solutions: Array<Pick<PublicSolution, "id" | "slug" | "name" | "description">>;
+  solutions: Array<Pick<PublicSolution, "id" | "slug" | "name" | "description"> & { image: string | null }>;
 };
 
 export type PublicProject = {
@@ -74,8 +74,8 @@ export type PublicProject = {
   location: Localized;
   projectType: Localized;
   images: GalleryImage[];
-  products: Array<Pick<PublicProduct, "id" | "slug" | "name">>;
-  solutions: Array<Pick<PublicSolution, "id" | "slug" | "name">>;
+  products: Array<Pick<PublicProduct, "id" | "slug" | "name"> & { image: string | null }>;
+  solutions: Array<Pick<PublicSolution, "id" | "slug" | "name" | "description"> & { image: string | null }>;
 };
 
 export type PublicSettings = {

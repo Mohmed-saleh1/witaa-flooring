@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { FrameImage, MaterialFrame } from "@/components/ui/media";
 import { cn } from "@/lib/cn";
 import { ar } from "@/lib/text";
 import type { GalleryImage } from "@/lib/types";
+
+const DEFAULT_AUTOPLAY_MS = 5000;
 
 export function Gallery({
   images,
@@ -12,29 +14,73 @@ export function Gallery({
   slug,
   frameClassName,
   controls = false,
+  autoPlay = true,
+  autoPlayIntervalMs = DEFAULT_AUTOPLAY_MS,
 }: {
   images: GalleryImage[];
   name: string;
   slug: string;
   frameClassName?: string;
   controls?: boolean;
+  autoPlay?: boolean;
+  autoPlayIntervalMs?: number;
 }) {
   const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
   const current = images[active];
   const total = images.length;
+
+  const show = useCallback(
+    (index: number) => {
+      setActive((index + total) % total);
+    },
+    [total],
+  );
+
+  useEffect(() => {
+    if (!autoPlay || total < 2 || paused) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const timer = window.setInterval(() => show(active + 1), autoPlayIntervalMs);
+    return () => window.clearInterval(timer);
+  }, [active, autoPlay, autoPlayIntervalMs, paused, show, total]);
+
+  useEffect(() => {
+    if (!autoPlay || total < 2) return;
+    const onVisibility = () => setPaused(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [autoPlay, total]);
 
   if (!current) {
     return <MaterialFrame slug={slug} label={name} className={cn("min-h-[28rem] rounded-lg", frameClassName)} />;
   }
 
-  function show(index: number) {
-    setActive((index + total) % total);
-  }
-
   return (
     <div>
-      <div className={cn("relative min-h-[28rem] overflow-hidden rounded-lg bg-charcoal", frameClassName)}>
-        <FrameImage src={current.src} alt={ar(current.alt, name)} priority />
+      <div
+        className={cn("relative min-h-[28rem] overflow-hidden rounded-lg bg-charcoal", frameClassName)}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false);
+        }}
+      >
+        {images.map((image, index) => (
+          <div
+            key={`${image.src}-${index}`}
+            className={cn(
+              "absolute inset-0 transition-opacity duration-700 ease-out",
+              index === active ? "opacity-100" : "opacity-0",
+            )}
+            aria-hidden={index !== active}
+          >
+            <FrameImage src={image.src} alt={ar(image.alt, name)} priority={index === 0} />
+          </div>
+        ))}
         {controls && total > 1 ? (
           <div className="absolute inset-x-4 bottom-4 z-10 flex items-center justify-between gap-3">
             <button
@@ -67,7 +113,10 @@ export function Gallery({
               aria-current={index === active}
               aria-label={`صورة ${index + 1}`}
               onClick={() => show(index)}
-              className={`relative h-20 w-24 shrink-0 overflow-hidden rounded-md border-2 ${index === active ? "border-accent" : "border-border"}`}
+              className={cn(
+                "relative h-20 w-24 shrink-0 overflow-hidden rounded-md border-2 transition-all duration-200",
+                index === active ? "border-accent scale-[1.02]" : "border-border opacity-80 hover:border-accent/60 hover:opacity-100",
+              )}
             >
               <FrameImage src={image.src} alt="" />
             </button>

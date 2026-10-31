@@ -23,7 +23,7 @@ export function CategoryCard({
           label={ar(category.name)}
           image={photo}
           alt={ar(category.name)}
-          className="frame-zoom h-full min-h-80 rounded-none"
+          className="card-lift frame-zoom h-full min-h-80 rounded-none"
         />
         <div className="flex flex-col justify-end p-7 md:justify-center md:p-10">
           <p className="text-sm text-accent">مادة</p>
@@ -42,7 +42,7 @@ export function CategoryCard({
         label={ar(category.name)}
         image={photo}
         alt={ar(category.name)}
-        className="frame-zoom min-h-72 rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
+        className="card-lift frame-zoom min-h-72 rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
       />
       <h3 className="mt-4 text-xl font-medium transition-colors group-hover:text-accent">{ar(category.name)}</h3>
       <p className="mt-2 text-sm text-muted">{ar(category.description)}</p>
@@ -60,7 +60,7 @@ export function ProductCard({ product }: { product: PublicProduct }) {
           label={ar(product.category.name)}
           image={product.images[0]?.src}
           alt={ar(product.images[0]?.alt, ar(product.name))}
-          className="min-h-64 rounded-lg transition-transform duration-200 group-hover:scale-[1.01]"
+          className="card-lift frame-zoom min-h-64 rounded-lg"
         />
         <h3 className="mt-4 text-xl font-medium">{ar(product.name)}</h3>
       </Link>
@@ -121,7 +121,7 @@ export function SolutionCard({
         label={ar(solution.name)}
         image={solution.images[0]?.src}
         alt={ar(solution.images[0]?.alt, ar(solution.name))}
-        className="frame-zoom min-h-64 rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
+        className="card-lift frame-zoom min-h-64 rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
       />
       <div className="mt-4 flex items-baseline justify-between gap-4">
         <h3 className="text-2xl font-medium transition-colors group-hover:text-accent">{ar(solution.name)}</h3>
@@ -141,9 +141,9 @@ export function ProjectCard({ project }: { project: PublicProject }) {
         label={ar(project.projectType)}
         image={project.images[0]?.src}
         alt={ar(project.name)}
-        className="frame-zoom min-h-72 rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
+        className="card-lift frame-zoom min-h-72 rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
       />
-      <h3 className="mt-4 text-xl font-medium group-hover:text-accent">{ar(project.name)}</h3>
+      <h3 className="mt-4 text-xl font-medium transition-colors group-hover:text-accent">{ar(project.name)}</h3>
       <p className="mt-1 text-sm text-muted">{ar(project.location)}</p>
     </Link>
   );
@@ -161,18 +161,31 @@ export function EmptyState({ title, body, href, action }: { title: string; body:
   );
 }
 
-export function Breadcrumbs({ items }: { items: Array<{ href?: string; label: string }> }) {
+export function Breadcrumbs({
+  items,
+  tone = "default",
+}: {
+  items: Array<{ href?: string; label: string }>;
+  tone?: "default" | "inverse";
+}) {
+  const inverse = tone === "inverse";
   return (
-    <nav aria-label="مسار الصفحة" className="mb-8 text-sm text-muted">
+    <nav aria-label="مسار الصفحة" className={cn("mb-8 text-sm", inverse ? "text-ivory/75" : "text-muted")}>
       <ol className="flex flex-wrap items-center gap-2">
         {items.map((item, index) => (
           <li key={`${item.label}-${index}`} className="flex items-center gap-2">
             {index > 0 ? (
-              <span aria-hidden className="text-taupe">
+              <span aria-hidden className={inverse ? "text-ivory/40" : "text-taupe"}>
                 ‹
               </span>
             ) : null}
-            {item.href ? <Link href={item.href}>{item.label}</Link> : <span className="text-charcoal">{item.label}</span>}
+            {item.href ? (
+              <Link href={item.href} className={inverse ? "hover:text-ivory" : undefined}>
+                {item.label}
+              </Link>
+            ) : (
+              <span className={inverse ? "text-ivory" : "text-charcoal"}>{item.label}</span>
+            )}
           </li>
         ))}
       </ol>
