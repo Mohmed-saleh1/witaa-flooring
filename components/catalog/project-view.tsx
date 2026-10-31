@@ -49,8 +49,14 @@ export function ProjectView({ project, settings }: { project: PublicProject; set
         items={[
           { label: "النوع", value: kind },
           { label: "الموقع", value: place },
-          { label: "المواد", value: project.products.length ? String(project.products.length) : "تُذكر عند الطلب" },
-          { label: "الحلول", value: project.solutions.length ? String(project.solutions.length) : "حسب المساحة" },
+          {
+            label: "المواد",
+            value: project.products.length ? <span className="font-latin">{project.products.length}</span> : "تُذكر عند الطلب",
+          },
+          {
+            label: "الحلول",
+            value: project.solutions.length ? <span className="font-latin">{project.solutions.length}</span> : "حسب المساحة",
+          },
         ]}
       />
 
