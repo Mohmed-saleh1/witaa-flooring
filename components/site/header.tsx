@@ -16,7 +16,7 @@ export function Header() {
         </Link>
         <nav className="hidden items-center gap-6 lg:flex" aria-label="التنقل الرئيسي">
           {items.map((item) => (
-            <Link key={item.href} href={item.href} className="text-sm text-charcoal hover:text-accent">
+            <Link key={item.href} href={item.href} className="nav-link text-sm text-charcoal hover:text-accent">
               {item.label}
             </Link>
           ))}

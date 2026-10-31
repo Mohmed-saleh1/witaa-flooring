@@ -13,7 +13,7 @@ const variants = {
 type Variant = keyof typeof variants;
 
 const base =
-  "inline-flex items-center justify-center gap-2 min-h-12 px-5 text-sm font-medium rounded-md transition-colors duration-200 disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 min-h-12 px-5 text-sm font-medium rounded-md transition-[color,transform,box-shadow] duration-200 hover:-translate-y-px active:translate-y-0 disabled:opacity-60 motion-reduce:transform-none";
 
 export function Button({
   href,

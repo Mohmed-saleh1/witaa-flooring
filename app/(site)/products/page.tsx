@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmptyState, ProductCard } from "@/components/catalog/cards";
 import { Container, SectionLabel } from "@/components/ui/container";
+import { Reveal } from "@/components/ui/reveal";
 import { getCategories, getPublishedProducts, getSolutions } from "@/lib/queries";
 import { ar } from "@/lib/text";
 import Link from "next/link";
@@ -47,11 +48,13 @@ async function ProductIndex({
 
   return (
     <Container className="py-14 md:py-20">
-      <SectionLabel>المنتجات</SectionLabel>
-      <h1 className="text-4xl font-medium md:text-5xl">المواد</h1>
-      <p className="mt-4 max-w-2xl text-muted">
-        تصنيفات الأرضيات كما تُستخدم، لا كشبكة متجر. اختر المادة أو ابدأ من المساحة التي تجهّزها.
-      </p>
+      <Reveal>
+        <SectionLabel>المنتجات</SectionLabel>
+        <h1 className="text-4xl font-medium md:text-5xl">المواد</h1>
+        <p className="mt-4 max-w-2xl text-muted">
+          تصنيفات الأرضيات كما تُستخدم، لا كشبكة متجر. اختر المادة أو ابدأ من المساحة التي تجهّزها.
+        </p>
+      </Reveal>
       <div className="mt-8 flex flex-wrap gap-2" aria-label="تصفية حسب التصنيف">
         <FilterLink href="/products" current={!params.category && !params.solution}>
           الكل
@@ -79,8 +82,10 @@ async function ProductIndex({
       </div>
       {visible.length ? (
         <div className="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-          {visible.map((product) => (
-            <ProductCard key={product.id} product={product} />
+          {visible.map((product, index) => (
+            <Reveal key={product.id} delayMs={(index % 3) * 80}>
+              <ProductCard product={product} />
+            </Reveal>
           ))}
         </div>
       ) : (
@@ -115,7 +120,7 @@ function FilterLink({ href, current, children }: { href: string; current: boolea
     <Link
       href={href}
       aria-current={current ? "true" : undefined}
-      className={`inline-flex min-h-11 items-center rounded-md px-3 text-sm ${current ? "bg-accent text-ivory" : "bg-surface text-charcoal"}`}
+      className={`filter-pill inline-flex min-h-11 items-center rounded-md px-3 text-sm ${current ? "bg-accent text-ivory" : "bg-surface text-charcoal"}`}
     >
       {children}
     </Link>

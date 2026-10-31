@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Breadcrumbs, EmptyState, ProductCard } from "@/components/catalog/cards";
+import { EmptyState, ProductCard } from "@/components/catalog/cards";
+import { DetailFacts, DetailHero, Eyebrow } from "@/components/catalog/detail";
 import { Gallery } from "@/components/catalog/gallery";
 import { ProductView } from "@/components/catalog/product-view";
+import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { MaterialFrame } from "@/components/ui/media";
 import { sceneGalleries } from "@/content/photos";
 import {
   getCategoryBySlug,
@@ -58,43 +59,60 @@ export default async function ProductOrCategoryPage({ params }: { params: Promis
   if (!category) notFound();
   const products = (await getPublishedProducts()).filter((item) => item.category.slug === category.slug);
   const images = sceneGalleries[category.slug] ?? [];
+  const cover = images[0];
+  const name = ar(category.name);
 
   return (
-    <Container className="py-14 md:py-20">
-      <Breadcrumbs
-        items={[
+    <article>
+      <DetailHero
+        image={cover?.src || category.image}
+        alt={ar(cover?.alt, name)}
+        slug={category.slug}
+        crumbs={[
           { href: "/", label: "الرئيسية" },
           { href: "/products", label: "المنتجات" },
-          { label: ar(category.name) },
+          { label: name },
+        ]}
+        kicker="مادة"
+        title={name}
+        lede={ar(category.description)}
+        actions={
+          <Button href="/contact?intent=quote" variant="accent">
+            اطلب عرض سعر
+          </Button>
+        }
+      />
+      <DetailFacts
+        items={[
+          { label: "المواد", value: products.length ? String(products.length) : "قيد التجهيز" },
+          { label: "الطلب", value: "عينة أو عرض سعر" },
         ]}
       />
-      <div className="grid items-start gap-8 lg:grid-cols-[1fr_1fr]">
-        <div>
-          <h1 className="text-4xl font-medium md:text-5xl">{ar(category.name)}</h1>
-          <p className="mt-4 text-lg text-muted">{ar(category.description)}</p>
-        </div>
-        {images.length ? (
-          <Gallery images={images} name={ar(category.name)} slug={category.slug} />
+      {images.length > 1 ? (
+        <Container className="py-14 md:py-20">
+          <Eyebrow>الصور</Eyebrow>
+          <h2 className="text-3xl font-medium">من صور المادة</h2>
+          <div className="mt-8">
+            <Gallery images={images} name={name} slug={category.slug} controls frameClassName="min-h-[22rem] md:min-h-[34rem]" />
+          </div>
+        </Container>
+      ) : null}
+      <Container className={images.length > 1 ? "pb-14 md:pb-20" : "py-14 md:py-20"}>
+        {products.length ? (
+          <div className="grid gap-10 md:grid-cols-2">
+            {products.map((item) => (
+              <ProductCard key={item.id} product={item} />
+            ))}
+          </div>
         ) : (
-          <MaterialFrame slug={category.slug} label={ar(category.name)} image={category.image} className="min-h-64 rounded-lg" />
-        )}
-      </div>
-      {products.length ? (
-        <div className="mt-14 grid gap-10 md:grid-cols-2">
-          {products.map((item) => (
-            <ProductCard key={item.id} product={item} />
-          ))}
-        </div>
-      ) : (
-        <div className="mt-14">
           <EmptyState
             title="مواد هذا التصنيف قيد التجهيز"
             body="يمكن وصف المساحة وطلب عرض سعر أو عينة، ويضيف الفريق المادة عند اعتمادها."
-            href={`/contact?intent=quote`}
+            href="/contact?intent=quote"
             action="اطلب عرض سعر"
           />
-        </div>
-      )}
-    </Container>
+        )}
+      </Container>
+    </article>
   );
 }

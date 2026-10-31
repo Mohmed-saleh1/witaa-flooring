@@ -4,7 +4,9 @@ import { sceneAlt, scenePhotos } from "@/content/photos";
 import { about, brand, faq } from "@/content/site";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { EnterSequence } from "@/components/ui/enter-sequence";
 import { MaterialFrame } from "@/components/ui/media";
+import { Reveal } from "@/components/ui/reveal";
 import { whatsappHref } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { getCategories, getSettings, getSolutions } from "@/lib/queries";
@@ -29,12 +31,12 @@ export default async function AboutPage() {
     <>
       <section className="border-b border-border/80">
         <div className="grid lg:min-h-[32rem] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-          <div className="flex flex-col justify-center px-5 py-16 md:px-12 lg:py-20">
+          <EnterSequence className="flex flex-col justify-center px-5 py-16 md:px-12 lg:py-20">
             <Eyebrow>{brand.descriptor}</Eyebrow>
             <h1 className="max-w-xl text-4xl font-medium leading-[1.22] md:text-6xl">{brand.slogan}</h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{about.lead}</p>
-          </div>
-          <div className="p-3 sm:p-5 lg:py-6 lg:pe-6 lg:ps-2">
+          </EnterSequence>
+          <Reveal variant="scale" className="p-3 sm:p-5 lg:py-6 lg:pe-6 lg:ps-2">
             <MaterialFrame
               slug="homes"
               label={brand.name}
@@ -43,23 +45,27 @@ export default async function AboutPage() {
               priority
               className="frame-zoom min-h-[48vh] rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)] lg:min-h-full"
             />
-          </div>
+          </Reveal>
         </div>
       </section>
 
       <section className="py-20 md:py-28">
         <Container>
-          <Eyebrow>عن وِطاء</Eyebrow>
-          <h2 className="max-w-2xl text-3xl font-medium leading-snug md:text-5xl">مادة، ومساحة، ومشروع</h2>
+          <Reveal>
+            <Eyebrow>عن وِطاء</Eyebrow>
+            <h2 className="max-w-2xl text-3xl font-medium leading-snug md:text-5xl">مادة، ومساحة، ومشروع</h2>
+          </Reveal>
           <ol className="mt-10 divide-y divide-border border-y border-border">
             {about.sections.map((section, index) => (
               <li
                 key={section.title}
-                className="grid gap-4 py-10 md:grid-cols-[4.5rem_14rem_minmax(0,1fr)] md:items-start md:gap-8 md:py-12"
+                className="solution-row grid gap-4 py-10 md:grid-cols-[4.5rem_14rem_minmax(0,1fr)] md:items-start md:gap-8 md:py-12"
               >
-                <span className="font-latin text-sm text-taupe">{String(index + 1).padStart(2, "0")}</span>
-                <h3 className="text-2xl font-medium md:text-3xl">{section.title}</h3>
-                <p className="max-w-2xl text-lg leading-relaxed text-muted">{section.body}</p>
+                <Reveal delayMs={index * 80} className="contents">
+                  <span className="font-latin text-sm text-taupe">{String(index + 1).padStart(2, "0")}</span>
+                  <h3 className="text-2xl font-medium md:text-3xl">{section.title}</h3>
+                  <p className="max-w-2xl text-lg leading-relaxed text-muted">{section.body}</p>
+                </Reveal>
               </li>
             ))}
           </ol>
@@ -100,10 +106,12 @@ export default async function AboutPage() {
           <h2 className="max-w-2xl text-3xl font-medium leading-snug md:text-5xl">{about.path.title}</h2>
           <ol className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {about.path.steps.map((step, index) => (
-              <li key={step.title} className="flex h-full flex-col rounded-lg border border-border bg-surface p-6">
-                <span className="font-latin text-sm text-taupe">{String(index + 1).padStart(2, "0")}</span>
-                <h3 className="mt-4 text-xl font-medium">{step.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted">{step.body}</p>
+              <li key={step.title} className="path-card flex h-full flex-col rounded-lg border border-border bg-surface p-6">
+                <Reveal delayMs={index * 90} className="flex h-full flex-col">
+                  <span className="font-latin text-sm text-taupe">{String(index + 1).padStart(2, "0")}</span>
+                  <h3 className="mt-4 text-xl font-medium">{step.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-muted">{step.body}</p>
+                </Reveal>
               </li>
             ))}
           </ol>

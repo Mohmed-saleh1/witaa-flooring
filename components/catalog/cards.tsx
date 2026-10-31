@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MaterialFrame } from "@/components/ui/media";
 import { availabilityLabels } from "@/lib/labels";
+import { cn } from "@/lib/cn";
 import { formatSar } from "@/lib/format";
 import { ar } from "@/lib/text";
 import type { PublicCategory, PublicProduct, PublicProject, PublicSolution } from "@/lib/types";
@@ -101,7 +102,7 @@ export function SolutionCard({
           image={solution.images[0]?.src}
           alt={ar(solution.images[0]?.alt, ar(solution.name))}
           priority
-          className="frame-zoom min-h-[24rem] rounded-none lg:min-h-[38rem]"
+          className="card-lift frame-zoom min-h-[24rem] rounded-none lg:min-h-[38rem]"
         />
         <div className="flex flex-col justify-end px-5 py-12 md:px-12 lg:py-16">
           <p className="font-latin text-sm text-accent">{number}</p>

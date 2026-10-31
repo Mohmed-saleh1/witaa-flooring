@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ProjectCard } from "@/components/catalog/cards";
 import { Container, SectionLabel } from "@/components/ui/container";
+import { Reveal } from "@/components/ui/reveal";
 import { getPublishedProjects } from "@/lib/queries";
 
 export const metadata: Metadata = {
@@ -13,12 +14,16 @@ export default async function ProjectsPage() {
 
   return (
     <Container className="py-14 md:py-20">
-      <SectionLabel>المشاريع</SectionLabel>
-      <h1 className="text-4xl font-medium md:text-5xl">أعمال نُفذت</h1>
+      <Reveal>
+        <SectionLabel>المشاريع</SectionLabel>
+        <h1 className="text-4xl font-medium md:text-5xl">أعمال نُفذت</h1>
+      </Reveal>
       {projects.length ? (
         <div className="mt-12 grid gap-10 md:grid-cols-2">
-          {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+          {projects.map((project, index) => (
+            <Reveal key={project.id} delayMs={(index % 2) * 90}>
+              <ProjectCard project={project} />
+            </Reveal>
           ))}
         </div>
       ) : (

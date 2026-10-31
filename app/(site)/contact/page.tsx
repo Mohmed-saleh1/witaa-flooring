@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import { InquiryForm } from "@/components/catalog/inquiry-form";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { EnterSequence } from "@/components/ui/enter-sequence";
 import { MaterialFrame } from "@/components/ui/media";
+import { Reveal } from "@/components/ui/reveal";
 import { faq } from "@/content/site";
 import { sceneAlt, scenePhotos } from "@/content/photos";
 import { whatsappHref } from "@/lib/format";
@@ -97,7 +99,7 @@ async function ContactBody({
     <>
       <section className="border-b border-border/80">
         <Container className="grid gap-12 py-14 md:py-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
-          <div>
+          <EnterSequence>
             <Eyebrow>تواصل معنا</Eyebrow>
             <h1 className="max-w-xl text-4xl font-medium leading-[1.2] md:text-6xl">{titles[intent]}</h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{notes[intent]}</p>
@@ -128,7 +130,7 @@ async function ContactBody({
                     href={intentHref(key, solution?.slug, product?.slug)}
                     aria-current={current ? "page" : undefined}
                     className={cn(
-                      "rounded-lg border p-4 transition-colors",
+                      "intent-card rounded-lg border p-4",
                       current ? "border-charcoal bg-charcoal text-ivory" : "border-border bg-surface hover:border-charcoal",
                     )}
                   >
@@ -150,8 +152,8 @@ async function ContactBody({
                 ))}
               </ul>
             </div>
-          </div>
-          <div className="lg:sticky lg:top-24">
+          </EnterSequence>
+          <Reveal variant="scale" className="lg:sticky lg:top-24">
             <InquiryForm
               key={`${intent}:${solution?.id ?? "general"}:${product?.id ?? "none"}`}
               intent={intent}
@@ -164,7 +166,7 @@ async function ContactBody({
               messagePlaceholder={placeholders[intent]}
               className="field-wells shadow-[0_18px_40px_rgb(36_35_33/8%)] lg:p-10"
             />
-          </div>
+          </Reveal>
         </Container>
       </section>
 
@@ -190,6 +192,7 @@ async function ContactBody({
 
       <section className="py-16 md:py-24">
         <Container className="grid items-start gap-10 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
+          <Reveal>
           <div>
             <Eyebrow>قبل الإرسال</Eyebrow>
             <h2 className="max-w-md text-3xl font-medium leading-snug md:text-4xl">ما الذي يحدث بعد الطلب</h2>
@@ -201,9 +204,11 @@ async function ContactBody({
               label="الضيافة"
               image={scenePhotos.hospitality}
               alt={sceneAlt.hospitality}
-              className="frame-zoom mt-8 min-h-72 rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
+              className="card-lift frame-zoom mt-8 min-h-72 rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
             />
           </div>
+          </Reveal>
+          <Reveal delayMs={100}>
           <div className="divide-y divide-border border-y border-border">
             {faq.slice(1).map((item) => (
               <details key={item.question} className="group py-5">
@@ -220,6 +225,7 @@ async function ContactBody({
               </details>
             ))}
           </div>
+          </Reveal>
         </Container>
       </section>
     </>

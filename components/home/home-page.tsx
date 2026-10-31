@@ -8,6 +8,7 @@ import { CategoryCard, ProductCard, ProjectCard } from "@/components/catalog/car
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { MaterialFrame } from "@/components/ui/media";
+import { EnterSequence } from "@/components/ui/enter-sequence";
 import { Reveal } from "@/components/ui/reveal";
 import { cn } from "@/lib/cn";
 
@@ -45,7 +46,7 @@ export function HomePage({
     <>
       <section className="border-b border-border/80">
         <div className="grid lg:min-h-[calc(100svh-4.75rem)] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-          <div className="flex flex-col justify-center px-5 py-14 md:px-12 lg:py-16">
+          <EnterSequence className="flex flex-col justify-center px-5 py-14 md:px-12 lg:py-16">
             <p className="flex items-center gap-3 text-sm text-accent">
               <span className="h-px w-10 bg-accent" aria-hidden />
               {brand.descriptor}
@@ -72,7 +73,7 @@ export function HomePage({
                 </ul>
               </nav>
             ) : null}
-          </div>
+          </EnterSequence>
           <div className="p-3 sm:p-5 lg:py-6 lg:pe-6 lg:ps-2">
             {heroImages.length > 1 ? (
               <HeroCarousel
