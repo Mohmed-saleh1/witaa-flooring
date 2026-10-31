@@ -6,6 +6,7 @@ import { navItems } from "@/lib/labels";
 import { ar } from "@/lib/text";
 import type { PublicSettings } from "@/lib/types";
 import { Logo } from "@/components/site/logo";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
@@ -21,15 +22,40 @@ export async function Footer({ settings }: { settings: PublicSettings }) {
   const items = navItems;
   const year = await copyrightYear();
   const contacts = [
-    settings.address.ar ? { label: "العنوان", value: ar(settings.address) } : null,
+    settings.address.ar ? { key: "address", label: "العنوان", value: ar(settings.address) } : null,
     settings.contactPhone
-      ? { label: "الهاتف", value: settings.contactPhone, href: `tel:${settings.contactPhone}`, latin: true }
+      ? {
+          key: "phone",
+          label: "الهاتف",
+          value: settings.contactPhone,
+          href: `tel:${settings.contactPhone}`,
+          latin: true,
+        }
       : null,
     settings.contactEmail
-      ? { label: "البريد", value: settings.contactEmail, href: `mailto:${settings.contactEmail}`, latin: true }
+      ? {
+          key: "email",
+          label: "البريد",
+          value: settings.contactEmail,
+          href: `mailto:${settings.contactEmail}`,
+          latin: true,
+        }
       : null,
-    whatsapp ? { label: "واتساب", value: "راسل الفريق", href: whatsapp, external: true } : null,
-    settings.deliveryNote.ar ? { label: "التوصيل", value: ar(settings.deliveryNote) } : null,
+    whatsapp
+      ? {
+          key: "whatsapp",
+          label: (
+            <>
+              <WhatsAppIcon className="size-4 text-taupe" />
+              <span className="sr-only">واتساب</span>
+            </>
+          ),
+          value: "راسل الفريق",
+          href: whatsapp,
+          external: true,
+        }
+      : null,
+    settings.deliveryNote.ar ? { key: "delivery", label: "التوصيل", value: ar(settings.deliveryNote) } : null,
   ].filter((item) => item != null);
 
   return (
@@ -93,7 +119,7 @@ export async function Footer({ settings }: { settings: PublicSettings }) {
             <p className="text-xs text-taupe">تواصل</p>
             <dl className="mt-4 divide-y divide-ivory/10 border-y border-ivory/10">
               {contacts.map((item) => (
-                <div key={item.label} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 py-3 text-sm">
+                <div key={item.key} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 py-3 text-sm">
                   <dt className="text-taupe">{item.label}</dt>
                   <dd className={item.latin ? "font-latin text-end" : undefined} dir={item.latin ? "ltr" : undefined}>
                     {item.href ? (
@@ -127,9 +153,10 @@ export async function Footer({ settings }: { settings: PublicSettings }) {
           href={whatsapp}
           target="_blank"
           rel="noopener noreferrer"
-          className="fixed bottom-5 left-5 z-30 inline-flex min-h-12 items-center rounded-full bg-accent px-5 text-sm text-ivory shadow-[var(--shadow)] transition-colors duration-200 hover:bg-accent-strong"
+          className="fixed bottom-5 left-5 z-30 inline-flex size-12 items-center justify-center rounded-full bg-accent text-ivory shadow-[var(--shadow)] transition-colors duration-200 hover:bg-accent-strong"
+          aria-label="راسلنا على واتساب"
         >
-          واتساب
+          <WhatsAppIcon className="size-6" />
         </a>
       ) : null}
     </>

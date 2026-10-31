@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { InquiryForm } from "@/components/catalog/inquiry-form";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { EnterSequence } from "@/components/ui/enter-sequence";
@@ -186,7 +187,8 @@ async function ContactBody({
             {whatsapp ? (
               <Reveal variant="in" delayMs={details.length * 60}>
                 <Button href={whatsapp} variant="outline" className="w-fit">
-                  افتح واتساب
+                  افتح
+                  <WhatsAppIcon className="size-4" />
                 </Button>
               </Reveal>
             ) : null}

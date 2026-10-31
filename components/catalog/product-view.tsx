@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Gallery } from "@/components/catalog/gallery";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { ProductCard, ProjectCard } from "@/components/catalog/cards";
 import { DetailBand, DetailCta, DetailFacts, DetailHero, Eyebrow, ResourceCard } from "@/components/catalog/detail";
 import { InquiryForm } from "@/components/catalog/inquiry-form";
@@ -67,7 +68,10 @@ export function ProductView({
           <>
             {whatsapp ? (
               <Button href={whatsapp} variant="inverse">
-                اطلب عبر واتساب
+                <>
+                  اطلب عبر
+                  <WhatsAppIcon className="size-4" />
+                </>
               </Button>
             ) : null}
             <Button href="#request" variant={whatsapp ? "inverseOutline" : "inverse"}>
@@ -204,7 +208,10 @@ export function ProductView({
             <div className="mt-6 flex flex-col gap-3">
               {whatsapp ? (
                 <Button href={whatsapp} className="w-full">
-                  اطلب عبر واتساب
+                  <>
+                  اطلب عبر
+                  <WhatsAppIcon className="size-4" />
+                </>
                 </Button>
               ) : null}
               <Button href="#request" variant={whatsapp ? "outline" : "primary"} className="w-full">
@@ -284,7 +291,10 @@ export function ProductView({
           <>
             {whatsapp ? (
               <Button href={whatsapp} variant="inverse">
-                اطلب عبر واتساب
+                <>
+                  اطلب عبر
+                  <WhatsAppIcon className="size-4" />
+                </>
               </Button>
             ) : null}
             <Link

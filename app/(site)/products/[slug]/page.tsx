@@ -102,13 +102,19 @@ export default async function ProductOrCategoryPage({ params }: { params: Promis
       ) : null}
       <Container className={images.length > 1 ? "pb-14 md:pb-20" : "py-14 md:py-20"}>
         {products.length ? (
-          <div className="grid gap-10 md:grid-cols-2">
-            {products.map((item, index) => (
-              <Reveal key={item.id} delayMs={(index % 2) * 90}>
-                <ProductCard product={item} />
-              </Reveal>
-            ))}
-          </div>
+          <>
+            <Reveal>
+              <Eyebrow>المواد</Eyebrow>
+              <h2 className="text-3xl font-medium">المتاح من {name}</h2>
+            </Reveal>
+            <div className="mt-10 grid gap-10 md:grid-cols-2">
+              {products.map((item, index) => (
+                <Reveal key={item.id} delayMs={(index % 2) * 90}>
+                  <ProductCard product={item} />
+                </Reveal>
+              ))}
+            </div>
+          </>
         ) : (
           <EmptyState
             title="مواد هذا التصنيف قيد التجهيز"

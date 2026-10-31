@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { sceneAlt, scenePhotos } from "@/content/photos";
 import { about, brand, faq } from "@/content/site";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { EnterSequence } from "@/components/ui/enter-sequence";
@@ -226,8 +227,14 @@ export default async function AboutPage() {
                 اطلب عرض سعر
               </Button>
               {whatsapp ? (
-                <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center text-sm text-accent">
-                  افتح واتساب
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 items-center gap-2 text-sm text-accent"
+                >
+                  افتح
+                  <WhatsAppIcon className="size-4" />
                 </a>
               ) : null}
             </div>
