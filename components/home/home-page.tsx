@@ -238,7 +238,7 @@ export function HomePage({
               <Button href="/contact?intent=consult" variant="outline" className="w-full">
                 تواصل مع مستشار
               </Button>
-              <Button href="/contact?intent=sample" variant="ghost" className="w-full">
+              <Button href="/contact?intent=sample" variant="outline" className="w-full">
                 اطلب عينة
               </Button>
             </div>
