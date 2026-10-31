@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
-export function MobileNav({ items }: { items: Array<{ href: string; label: string }> }) {
+export function MobileNav({ items }: { items: ReadonlyArray<{ href: string; label: string }> }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
