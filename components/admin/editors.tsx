@@ -25,7 +25,12 @@ async function uploadImage(file: File) {
   const body = new FormData();
   body.set("file", file);
   const response = await fetch("/api/admin/upload", { method: "POST", body });
-  const data = (await response.json()) as { url?: string; error?: string };
+  let data: { url?: string; error?: string } = {};
+  try {
+    data = (await response.json()) as { url?: string; error?: string };
+  } catch {
+    throw new Error("تعذر رفع الصورة");
+  }
   if (!response.ok || !data.url) throw new Error(data.error ?? "تعذر رفع الصورة");
   return data.url;
 }
@@ -50,9 +55,11 @@ function ImageField({
   const [uploading, setUploading] = useState(false);
   const sources = storedSources(value);
 
-  async function addFiles(list: FileList | null) {
-    const files = list ? [...list] : [];
-    if (!files.length) return;
+  async function addFiles(files: File[]) {
+    if (!files.length) {
+      setError("لم يتم اختيار صورة");
+      return;
+    }
     setError("");
     setUploading(true);
     try {
@@ -89,17 +96,21 @@ function ImageField({
       ) : (
         <p className="text-sm text-muted">لم تُرفع صور بعد.</p>
       )}
-      <label className="inline-flex min-h-12 w-fit cursor-pointer items-center rounded-md border border-border px-4 text-sm hover:border-accent">
+      <label
+        className={`relative inline-flex min-h-12 w-fit items-center overflow-hidden rounded-md border border-border px-4 text-sm hover:border-accent ${uploading ? "cursor-wait opacity-70" : "cursor-pointer"}`}
+      >
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
           multiple={multiple}
           disabled={uploading}
-          className="sr-only"
+          aria-label={multiple ? "رفع صور" : "رفع صورة"}
+          className="absolute inset-0 z-10 cursor-pointer opacity-0 disabled:cursor-wait"
           onChange={(event) => {
-            const list = event.currentTarget.files;
-            event.currentTarget.value = "";
-            void addFiles(list);
+            const input = event.currentTarget;
+            const files = input.files ? Array.from(input.files) : [];
+            input.value = "";
+            void addFiles(files);
           }}
         />
         {uploading ? "جارٍ الرفع…" : multiple ? "رفع صور" : sources.length ? "استبدال الصورة" : "رفع صورة"}

@@ -12,6 +12,10 @@ const types: Record<string, string> = {
   "image/webp": "webp",
 };
 
+function isUploadedFile(value: FormDataEntryValue | null): value is File {
+  return value instanceof Blob && "name" in value && typeof value.name === "string" && value.size > 0;
+}
+
 function extensionFor(file: File) {
   const fromType = types[file.type];
   if (fromType) return fromType;
@@ -26,9 +30,15 @@ export async function POST(request: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
 
-  const form = await request.formData();
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return NextResponse.json({ error: "تعذر قراءة الملف" }, { status: 400 });
+  }
+
   const file = form.get("file");
-  if (!(file instanceof File)) return NextResponse.json({ error: "الملف مفقود" }, { status: 400 });
+  if (!isUploadedFile(file)) return NextResponse.json({ error: "الملف مفقود" }, { status: 400 });
 
   const extension = extensionFor(file);
   if (!extension) return NextResponse.json({ error: "الصيغة يجب أن تكون JPG أو PNG أو WebP" }, { status: 400 });
@@ -36,8 +46,12 @@ export async function POST(request: Request) {
 
   const filename = `${randomUUID()}.${extension}`;
   const directory = path.join(process.cwd(), "public", "uploads");
-  await mkdir(directory, { recursive: true });
-  await writeFile(path.join(directory, filename), Buffer.from(await file.arrayBuffer()));
+  try {
+    await mkdir(directory, { recursive: true });
+    await writeFile(path.join(directory, filename), Buffer.from(await file.arrayBuffer()));
+  } catch {
+    return NextResponse.json({ error: "تعذر حفظ الصورة" }, { status: 500 });
+  }
 
   return NextResponse.json({ url: `/uploads/${filename}` });
 }
