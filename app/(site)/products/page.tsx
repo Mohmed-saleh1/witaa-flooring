@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { EmptyState, ProductCard } from "@/components/catalog/cards";
 import { Container, SectionLabel } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
+import { features } from "@/content/site";
 import { getCategories, getPublishedProducts, getSolutions } from "@/lib/queries";
 import { ar } from "@/lib/text";
 import Link from "next/link";
@@ -29,12 +30,15 @@ async function ProductIndex({
 }: {
   searchParams: Promise<{ category?: string; solution?: string; page?: string }>;
 }) {
-  const params = await searchParams;
-  const [categories, solutions, products] = await Promise.all([
+  const rawParams = await searchParams;
+  // While solutions are hidden, ignore any old ?solution= links.
+  const params = features.solutions ? rawParams : { ...rawParams, solution: undefined };
+  const [categories, allSolutions, products] = await Promise.all([
     getCategories(),
     getSolutions(),
     getPublishedProducts(),
   ]);
+  const solutions = features.solutions ? allSolutions : [];
   const pageSize = 12;
   const page = Math.max(1, Number(params.page) || 1);
   const filtered = products.filter((product) => {
@@ -69,6 +73,7 @@ async function ProductIndex({
           </FilterLink>
         ))}
       </div>
+      {solutions.length ? (
       <div className="mt-4 flex flex-wrap gap-2" aria-label="تصفية حسب الحل">
         {solutions.map((solution) => (
           <FilterLink
@@ -80,6 +85,7 @@ async function ProductIndex({
           </FilterLink>
         ))}
       </div>
+      ) : null}
       {visible.length ? (
         <div className="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
           {visible.map((product, index) => (

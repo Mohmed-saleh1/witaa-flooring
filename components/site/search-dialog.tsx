@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { features } from "@/content/site";
 
 export function SearchDialog() {
   const [open, setOpen] = useState(false);
@@ -36,7 +37,7 @@ export function SearchDialog() {
             className="w-full max-w-xl rounded-lg bg-surface p-6 shadow-[var(--shadow)]"
           >
             <form action="/search" className="field">
-              <label htmlFor="site-search">ابحث في المنتجات والحلول</label>
+              <label htmlFor="site-search">{features.solutions ? "ابحث في المنتجات والحلول" : "ابحث في المنتجات"}</label>
               <input id="site-search" ref={inputRef} name="q" placeholder="باركيه، مسجد، عيادة…" />
               <div className="mt-4 flex gap-3">
                 <button type="submit" className="min-h-12 rounded-md bg-charcoal px-5 text-ivory">

@@ -107,3 +107,11 @@ export const about = {
     ],
   },
 };
+
+/**
+ * Temporary switches. Set `solutions` back to true to restore the "الحلول" pages,
+ * navigation links, home/about sections and search results. Admin is unaffected.
+ */
+export const features = {
+  solutions: false,
+};
