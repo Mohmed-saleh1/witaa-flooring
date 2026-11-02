@@ -1,0 +1,46 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "docker-compose.yml"
+      - "drizzle.config.ts"
+      - "drizzle/**"
+      - "db/**"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-witaa
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Pull, build, restart
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy witaa on the server
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          DEPLOY_HOST: 186.240.159.251
+          DEPLOY_USER: root
+        run: |
+          set -euo pipefail
+          if [ -z "${SSH_PRIVATE_KEY}" ]; then
+            echo "Missing repository secret SSH_PRIVATE_KEY"
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${SSH_PRIVATE_KEY}" > ~/.ssh/witaa_deploy
+          chmod 600 ~/.ssh/witaa_deploy
+          ssh-keyscan -t ed25519 -H "${DEPLOY_HOST}" >> ~/.ssh/known_hosts
+          ssh \
+            -i ~/.ssh/witaa_deploy \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            "witaa-deploy"
