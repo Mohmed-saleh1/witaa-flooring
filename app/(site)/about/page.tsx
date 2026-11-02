@@ -41,7 +41,7 @@ export default async function AboutPage() {
           <Reveal variant="scale" className="p-3 sm:p-5 lg:py-6 lg:pe-6 lg:ps-2">
             {/* Poster-style collage with its own title banners: keep it uncropped, no overlay or zoom. */}
             <div className="relative mx-auto aspect-square w-full max-w-[40rem] overflow-hidden rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]">
-              <FrameImage src={scenePhotos.homes} alt={sceneAlt.homes} priority sizes="(min-width: 1024px) 40rem, 100vw" />
+              <FrameImage src={scenePhotos.homes} alt={sceneAlt.homes} priority sizes="(min-width: 1024px) 40rem, 100vw" fit="contain" />
             </div>
           </Reveal>
         </div>
