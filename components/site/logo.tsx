@@ -2,9 +2,9 @@ import { brand } from "@/content/site";
 import { cn } from "@/lib/cn";
 
 const sizes = {
-  sm: "h-20",
-  md: "h-28",
-  lg: "h-40",
+  sm: "h-14",
+  md: "h-16",
+  lg: "h-32",
 } as const;
 
 export function Logo({
@@ -18,8 +18,8 @@ export function Logo({
     <img
       src="/logo.png"
       alt={brand.name}
-      width={318}
-      height={510}
+      width={512}
+      height={512}
       className={cn("w-auto", sizes[size], className)}
     />
   );
