@@ -1,46 +1,46 @@
-name: Deploy
+name: Deploy Witaa Production
 
 on:
   push:
-    branches:
-      - main
-    paths-ignore:
-      - "docker-compose.yml"
-      - "drizzle.config.ts"
-      - "drizzle/**"
-      - "db/**"
-  workflow_dispatch:
-
-concurrency:
-  group: deploy-witaa
-  cancel-in-progress: false
-
-permissions:
-  contents: read
+    branches: ["main"]
 
 jobs:
   deploy:
-    name: Pull, build, restart
     runs-on: ubuntu-latest
+
     steps:
-      - name: Deploy witaa on the server
-        env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          DEPLOY_HOST: ${{ secrets.HOST }}
-          DEPLOY_USER: ${{ secrets.USER }}
-        run: |
-          set -euo pipefail
-          if [ -z "${SSH_PRIVATE_KEY}" ]; then
-            echo "Missing repository secret SSH_PRIVATE_KEY"
-            exit 1
-          fi
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "${SSH_PRIVATE_KEY}" > ~/.ssh/witaa_deploy
-          chmod 600 ~/.ssh/witaa_deploy
-          ssh-keyscan -t ed25519 -H "${DEPLOY_HOST}" >> ~/.ssh/known_hosts
-          ssh \
-            -i ~/.ssh/witaa_deploy \
-            -o IdentitiesOnly=yes \
-            -o StrictHostKeyChecking=yes \
-            "${DEPLOY_USER}@${DEPLOY_HOST}" \
-            "witaa-deploy"
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Copy project to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.PORT }}
+          source: "app,components,content,lib,db,public,package.json,package-lock.json,next.config.ts,tsconfig.json,proxy.ts,ecosystem.config.cjs"
+          target: "/opt/apps/witaa-floor/"
+          overwrite: true
+          timeout: 80s
+          command_timeout: 5m
+
+      - name: Install, build, restart PM2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.PORT }}
+          command_timeout: 20m
+          script: |
+            set -e
+            export PATH="/root/.nvm/versions/node/v22.23.2/bin:$PATH"
+            export PM2_HOME="/root/.pm2-host"
+            cd /opt/apps/witaa-floor
+            npm install
+            npm run build
+            pm2 delete witaa || true
+            pm2 start ecosystem.config.cjs
+            pm2 save
+            echo "Done."
