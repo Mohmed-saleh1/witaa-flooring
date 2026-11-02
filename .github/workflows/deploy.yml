@@ -26,8 +26,8 @@ jobs:
       - name: Deploy witaa on the server
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          DEPLOY_HOST: 186.240.159.251
-          DEPLOY_USER: root
+          DEPLOY_HOST: ${{ secrets.HOST }}
+          DEPLOY_USER: ${{ secrets.USER }}
         run: |
           set -euo pipefail
           if [ -z "${SSH_PRIVATE_KEY}" ]; then
