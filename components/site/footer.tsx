@@ -1,8 +1,6 @@
-import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { brand } from "@/content/site";
 import { whatsappHref } from "@/lib/format";
-import { navItems } from "@/lib/labels";
 import { ar } from "@/lib/text";
 import type { PublicSettings } from "@/lib/types";
 import { Logo } from "@/components/site/logo";
@@ -19,7 +17,6 @@ async function copyrightYear() {
 
 export async function Footer({ settings }: { settings: PublicSettings }) {
   const whatsapp = whatsappHref(settings.whatsappNumber, ["مرحبًا وِطاء، أود الاستفسار عن حلول الأرضيات."]);
-  const items = navItems;
   const year = await copyrightYear();
   const contacts = [
     settings.address.ar ? { key: "address", label: "العنوان", value: ar(settings.address) } : null,
@@ -95,26 +92,7 @@ export async function Footer({ settings }: { settings: PublicSettings }) {
             </div>
           </Reveal>
 
-          <Reveal delayMs={80}>
-          <nav aria-label="تذييل">
-            <p className="text-xs text-taupe">تصفح</p>
-            <ul className="mt-4 divide-y divide-ivory/10 border-y border-ivory/10">
-              {items.map((item, index) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="flex items-center gap-4 py-3 text-ivory/85 transition-colors duration-200 hover:text-ivory"
-                  >
-                    <span className="font-latin w-6 text-xs text-taupe">{String(index + 1).padStart(2, "0")}</span>
-                    <span>{item.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          </Reveal>
-
-          <Reveal delayMs={140}>
+          <Reveal delayMs={140} className="md:col-start-2 lg:col-start-3">
           <div>
             <p className="text-xs text-taupe">تواصل</p>
             <dl className="mt-4 divide-y divide-ivory/10 border-y border-ivory/10">
@@ -143,9 +121,17 @@ export async function Footer({ settings }: { settings: PublicSettings }) {
 
         <Container className="flex flex-col gap-2 border-t border-ivory/10 py-6 text-sm text-ivory/55 sm:flex-row sm:items-center sm:justify-between sm:pe-36">
           <p>
-            © {year} {brand.name}. جميع الحقوق محفوظة.
+            © {year} {brand.name}. جميع الحقوق محفوظة. تمت البرمجة بواسطة{" "}
+            <a
+              href="https://wa.me/201007244878"
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              className="font-latin text-ivory/80 transition-colors duration-200 hover:text-ivory"
+            >
+              Abdullah Assawah
+            </a>
           </p>
-          <p className="font-latin tracking-[0.32em] text-taupe">Witaa</p>
         </Container>
       </footer>
       {whatsapp ? (
