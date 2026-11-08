@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { HeroCarousel } from "@/components/home/hero-carousel";
 import { sceneAlt, sceneGalleries, scenePhotos } from "@/content/photos";
-import { b2b, brand, faq, story } from "@/content/site";
+import { b2b, brand, faq, features, story } from "@/content/site";
 import { ar } from "@/lib/text";
 import type { PublicCategory, PublicProduct, PublicProject, PublicSettings, PublicSolution } from "@/lib/types";
 import { CategoryCard, ProductCard, ProjectCard } from "@/components/catalog/cards";
@@ -54,8 +54,8 @@ export function HomePage({
             <h1 className="mt-5 max-w-xl text-4xl font-medium leading-[1.22] md:text-6xl xl:text-7xl">{brand.heroTitle}</h1>
             <p className="prose-measure mt-6 text-lg leading-relaxed text-muted">{brand.heroBody}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button href="/solutions">اكتشف الحلول</Button>
-              <Button href="/products" variant="outline">
+              {features.solutions ? <Button href="/solutions">اكتشف الحلول</Button> : null}
+              <Button href="/products" variant={features.solutions ? "outline" : "primary"}>
                 استكشف المنتجات
               </Button>
             </div>

@@ -1,3 +1,4 @@
+import { features } from "@/content/site";
 import type { Availability, InquiryIntent, InquiryStatus } from "@/lib/types";
 
 export const intentLabels: Record<InquiryIntent, string> = {
@@ -19,7 +20,7 @@ export const availabilityLabels: Record<Availability, string> = {
   unavailable: "غير متوفر حاليًا",
 };
 
-export const navItems = [
+const allNavItems = [
   { href: "/", label: "الرئيسية" },
   { href: "/products", label: "المنتجات" },
   { href: "/solutions", label: "الحلول" },
@@ -27,3 +28,5 @@ export const navItems = [
   { href: "/about", label: "عن وِطاء" },
   { href: "/contact", label: "تواصل معنا" },
 ] as const;
+
+export const navItems = allNavItems.filter((item) => features.solutions || item.href !== "/solutions");

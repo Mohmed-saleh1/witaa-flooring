@@ -1,6 +1,7 @@
 import { jwtVerify } from "jose";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { features } from "@/content/site";
 
 const sessionCookie = "witaa_admin";
 
@@ -17,6 +18,12 @@ async function hasValidSession(token?: string) {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (pathname === "/solutions" || pathname.startsWith("/solutions/")) {
+    // Temporarily hidden: send visitors to the catalog (307, not cached as permanent).
+    if (!features.solutions) return NextResponse.redirect(new URL("/products", request.url));
+    return NextResponse.next();
+  }
+
   if (!pathname.startsWith("/admin")) return NextResponse.next();
 
   const token = request.cookies.get(sessionCookie)?.value;
@@ -37,5 +44,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*"],
+  matcher: ["/admin", "/admin/:path*", "/solutions", "/solutions/:path*"],
 };

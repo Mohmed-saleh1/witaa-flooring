@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { sceneAlt, scenePhotos } from "@/content/photos";
-import { about, brand, faq } from "@/content/site";
+import { about, brand, faq, features } from "@/content/site";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { EnterSequence } from "@/components/ui/enter-sequence";
-import { MaterialFrame } from "@/components/ui/media";
+import { FrameImage, MaterialFrame } from "@/components/ui/media";
 import { Reveal } from "@/components/ui/reveal";
 import { whatsappHref } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -19,7 +19,8 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const [categories, solutions, settings] = await Promise.all([getCategories(), getSolutions(), getSettings()]);
+  const [categories, allSolutions, settings] = await Promise.all([getCategories(), getSolutions(), getSettings()]);
+  const solutions = features.solutions ? allSolutions : [];
   const whatsapp = whatsappHref(settings.whatsappNumber, ["مرحبًا وِطاء،", "أود التعرف على حلول الأرضيات."]);
   const reach = [
     { label: "العنوان", value: ar(settings.address) },
@@ -38,14 +39,10 @@ export default async function AboutPage() {
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{about.lead}</p>
           </EnterSequence>
           <Reveal variant="scale" className="p-3 sm:p-5 lg:py-6 lg:pe-6 lg:ps-2">
-            <MaterialFrame
-              slug="homes"
-              label={brand.name}
-              image={scenePhotos.homes}
-              alt={sceneAlt.homes}
-              priority
-              className="frame-zoom min-h-[48vh] rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)] lg:min-h-full"
-            />
+            {/* Poster-style collage with its own title banners: keep it uncropped, no overlay or zoom. */}
+            <div className="relative mx-auto aspect-square w-full max-w-[40rem] overflow-hidden rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]">
+              <FrameImage src={scenePhotos.homes} alt={sceneAlt.homes} priority sizes="(min-width: 1024px) 40rem, 100vw" fit="contain" />
+            </div>
           </Reveal>
         </div>
       </section>
@@ -124,9 +121,11 @@ export default async function AboutPage() {
           </ol>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Button href="/products">استكشف المنتجات</Button>
-            <Button href="/solutions" variant="outline">
-              اكتشف الحلول
-            </Button>
+            {features.solutions ? (
+              <Button href="/solutions" variant="outline">
+                اكتشف الحلول
+              </Button>
+            ) : null}
           </div>
         </Container>
       </section>

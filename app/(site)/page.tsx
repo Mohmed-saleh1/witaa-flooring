@@ -1,5 +1,5 @@
 import { HomePage } from "@/components/home/home-page";
-import { brand } from "@/content/site";
+import { brand, features } from "@/content/site";
 import { siteUrl } from "@/lib/format";
 import {
   getCategories,
@@ -34,7 +34,7 @@ export default async function Page() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <HomePage
         categories={categories}
-        solutions={solutions}
+        solutions={features.solutions ? solutions : []}
         featured={featured}
         projects={projects}
         settings={settings}

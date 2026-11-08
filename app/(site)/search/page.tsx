@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Container, SectionLabel } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
+import { features } from "@/content/site";
 import { getPublishedProducts, getSolutions } from "@/lib/queries";
 import { ar } from "@/lib/text";
 
@@ -31,7 +32,7 @@ async function SearchResults({ searchParams }: { searchParams: Promise<{ q?: str
           .includes(needle),
       )
     : [];
-  const solutionHits = needle
+  const solutionHits = needle && features.solutions
     ? solutions.filter((solution) => `${ar(solution.name)} ${ar(solution.description)}`.toLowerCase().includes(needle))
     : [];
 
@@ -52,7 +53,7 @@ async function SearchResults({ searchParams }: { searchParams: Promise<{ q?: str
       </Reveal>
       {!query ? <p className="mt-8 text-muted">اكتب اسم مادة أو مساحة.</p> : null}
       {query && !productHits.length && !solutionHits.length ? (
-        <p className="mt-8 text-muted">لا توجد نتائج مطابقة. جرّب كلمة أقصر أو انتقل إلى الحلول.</p>
+        <p className="mt-8 text-muted">لا توجد نتائج مطابقة. جرّب كلمة أقصر أو انتقل إلى المنتجات.</p>
       ) : null}
       {solutionHits.length ? (
         <Reveal className="mt-12">

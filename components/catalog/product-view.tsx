@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { features } from "@/content/site";
 import { Gallery } from "@/components/catalog/gallery";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { ProductCard, ProjectCard } from "@/components/catalog/cards";
@@ -232,7 +233,7 @@ export function ProductView({
         </div>
       </Container>
 
-      {product.solutions.length ? (
+      {features.solutions && product.solutions.length ? (
         <DetailBand eyebrow="الحلول" title="مساحات تناسب هذه المادة">
           <ul className="grid gap-8 md:grid-cols-2">
             {product.solutions.map((solution, index) => (
