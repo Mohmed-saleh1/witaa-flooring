@@ -8,7 +8,7 @@ import { Container } from "@/components/ui/container";
 import { EnterSequence } from "@/components/ui/enter-sequence";
 import { MaterialFrame } from "@/components/ui/media";
 import { Reveal } from "@/components/ui/reveal";
-import { faq } from "@/content/site";
+import { faq, features } from "@/content/site";
 import { sceneAlt, scenePhotos } from "@/content/photos";
 import { whatsappHref } from "@/lib/format";
 import { intentLabels } from "@/lib/labels";
@@ -78,7 +78,8 @@ async function ContactBody({
 }) {
   const params = await searchParams;
   const intent = isIntent(params.intent) ? params.intent : "consult";
-  const [settings, solutions, products] = await Promise.all([getSettings(), getSolutions(), getPublishedProducts()]);
+  const [settings, allSolutions, products] = await Promise.all([getSettings(), getSolutions(), getPublishedProducts()]);
+  const solutions = features.solutions ? allSolutions : [];
   const solution = solutions.find((item) => item.slug === params.solution);
   const product = products.find((item) => item.slug === params.product);
   const whatsapp = whatsappHref(settings.whatsappNumber, [

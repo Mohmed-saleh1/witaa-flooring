@@ -4,6 +4,7 @@ import { Gallery } from "@/components/catalog/gallery";
 import { InquiryForm } from "@/components/catalog/inquiry-form";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { features } from "@/content/site";
 import { siteUrl, whatsappHref } from "@/lib/format";
 import { ar } from "@/lib/text";
 import type { PublicProject, PublicSettings } from "@/lib/types";
@@ -76,7 +77,7 @@ export function ProjectView({ project, settings }: { project: PublicProject; set
         </Container>
       ) : null}
 
-      {project.solutions.length ? (
+      {features.solutions && project.solutions.length ? (
         <DetailBand eyebrow="الحلول" title="المساحة التي خُدمت">
           <ul className="grid gap-8 md:grid-cols-2">
             {project.solutions.map((solution) => (

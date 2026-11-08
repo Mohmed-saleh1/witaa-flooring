@@ -34,12 +34,17 @@ export function FrameImage({
   alt,
   priority = false,
   sizes = "(min-width: 1024px) 50vw, 100vw",
+  fit = "cover",
 }: {
   src: string;
   alt: string;
   priority?: boolean;
   sizes?: string;
+  /** "cover" fills the frame and may crop; "contain" shows the whole image. */
+  fit?: "cover" | "contain";
 }) {
+  const fitClass = fit === "contain" ? "object-contain" : "object-cover";
+
   if (src.startsWith("/") || src.startsWith("https://images.unsplash.com/")) {
     return (
       <Image
@@ -48,7 +53,7 @@ export function FrameImage({
         fill
         priority={priority}
         sizes={sizes}
-        className="object-cover"
+        className={fitClass}
       />
     );
   }
@@ -56,6 +61,6 @@ export function FrameImage({
   return (
     // Remote catalog URLs are entered by the admin and are not limited to one host.
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover" loading={priority ? "eager" : "lazy"} />
+    <img src={src} alt={alt} className={`absolute inset-0 h-full w-full ${fitClass}`} loading={priority ? "eager" : "lazy"} />
   );
 }
