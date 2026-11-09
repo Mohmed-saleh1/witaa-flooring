@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
+import { uploadDir } from "@/lib/uploads";
 
 const types: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -45,7 +46,7 @@ export async function POST(request: Request) {
   if (file.size > 5 * 1024 * 1024) return NextResponse.json({ error: "الحد الأقصى 5 ميغابايت" }, { status: 400 });
 
   const filename = `${randomUUID()}.${extension}`;
-  const directory = path.join(process.cwd(), "public", "uploads");
+  const directory = uploadDir();
   try {
     await mkdir(directory, { recursive: true });
     await writeFile(path.join(directory, filename), Buffer.from(await file.arrayBuffer()));
