@@ -3,6 +3,7 @@ import { MaterialFrame } from "@/components/ui/media";
 import { availabilityLabels } from "@/lib/labels";
 import { cn } from "@/lib/cn";
 import { formatSar } from "@/lib/format";
+import { firstImage } from "@/lib/media";
 import { ar } from "@/lib/text";
 import type { PublicCategory, PublicProduct, PublicProject, PublicSolution } from "@/lib/types";
 
@@ -140,7 +141,7 @@ export function ProjectCard({ project }: { project: PublicProject }) {
       <MaterialFrame
         slug={project.slug}
         label={ar(project.projectType)}
-        image={project.images[0]?.src}
+        image={firstImage(project.images)?.src}
         alt={ar(project.name)}
         className="card-lift frame-zoom min-h-72 rounded-lg shadow-[0_18px_40px_rgb(36_35_33/8%)]"
       />
