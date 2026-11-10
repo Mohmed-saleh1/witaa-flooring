@@ -15,7 +15,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </a>
       <Header />
       <ScrollRevealRoot />
-      <main id="content" className="flex-1">
+      <main id="content" className="font-heading flex-1">
         {children}
       </main>
       <Footer settings={settings} />

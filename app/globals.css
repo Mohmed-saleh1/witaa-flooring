@@ -458,3 +458,10 @@ img {
     transform: none;
   }
 }
+
+
+/* Custom headline font on public website pages only. */
+.font-heading :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-heading), var(--font-arabic), var(--font-latin), sans-serif;
+  text-wrap: balance;
+}

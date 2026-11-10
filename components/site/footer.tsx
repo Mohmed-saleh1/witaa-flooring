@@ -1,9 +1,10 @@
 import { cacheLife } from "next/cache";
-import { brand } from "@/content/site";
+import { brand, socialLinks } from "@/content/site";
 import { whatsappHref } from "@/lib/format";
 import { ar } from "@/lib/text";
 import type { PublicSettings } from "@/lib/types";
 import { Logo } from "@/components/site/logo";
+import { SnapchatIcon, TelegramIcon, XIcon } from "@/components/site/social-icons";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -14,6 +15,12 @@ async function copyrightYear() {
   cacheLife("days");
   return new Date().getFullYear();
 }
+
+const socialIcons = {
+  telegram: TelegramIcon,
+  snapchat: SnapchatIcon,
+  x: XIcon,
+};
 
 export async function Footer({ settings }: { settings: PublicSettings }) {
   const whatsapp = whatsappHref(settings.whatsappNumber, ["مرحبًا وِطاء، أود الاستفسار عن حلول الأرضيات."]);
@@ -66,7 +73,7 @@ export async function Footer({ settings }: { settings: PublicSettings }) {
               <span className="h-px w-10 bg-taupe" aria-hidden />
               {brand.descriptor}
             </p>
-            <p className="mt-5 max-w-xl text-4xl font-medium leading-snug md:text-5xl">{brand.slogan}</p>
+            <p className="mt-5 max-w-xl font-[family-name:var(--font-heading)] text-4xl font-medium leading-snug md:text-5xl">{brand.slogan}</p>
             <p className="mt-4 max-w-lg text-lg leading-relaxed text-ivory/75">نقرأ المكان قبل أن نثبّت المادة.</p>
           </div>
           </Reveal>
@@ -115,6 +122,24 @@ export async function Footer({ settings }: { settings: PublicSettings }) {
                 </div>
               ))}
             </dl>
+            <ul className="mt-5 flex items-center gap-3" aria-label="حساباتنا على وسائل التواصل">
+              {socialLinks.map((link) => {
+                const Icon = socialIcons[link.key];
+                return (
+                  <li key={link.key}>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={link.label}
+                      className="inline-flex size-10 items-center justify-center rounded-full border border-ivory/20 text-ivory/80 transition-colors duration-200 hover:border-ivory/60 hover:text-ivory"
+                    >
+                      <Icon className="size-[1.1rem]" />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
           </Reveal>
         </Container>
