@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { features } from "@/content/site";
 import { siteUrl, whatsappHref } from "@/lib/format";
+import { firstImage, isVideoSrc } from "@/lib/media";
 import { ar } from "@/lib/text";
 import type { PublicProject, PublicSettings } from "@/lib/types";
 
@@ -13,7 +14,8 @@ export function ProjectView({ project, settings }: { project: PublicProject; set
   const name = ar(project.name);
   const place = ar(project.location);
   const kind = ar(project.projectType);
-  const cover = project.images[0];
+  const cover = firstImage(project.images);
+  const hasVideo = project.images.some((item) => isVideoSrc(item.src));
   const whatsapp = whatsappHref(settings.whatsappNumber, [
     "مرحبًا وِطاء،",
     `أرغب بالحديث عن مشروع مشابه لـ: ${name}`,
@@ -61,9 +63,9 @@ export function ProjectView({ project, settings }: { project: PublicProject; set
         ]}
       />
 
-      {project.images.length > 1 ? (
+      {project.images.length > 1 || hasVideo ? (
         <Container className="py-14 md:py-20">
-          <Eyebrow>الصور</Eyebrow>
+          <Eyebrow>{hasVideo ? "الصور والفيديو" : "الصور"}</Eyebrow>
           <h2 className="text-3xl font-medium">من تنفيذ المشروع</h2>
           <div className="mt-8">
             <Gallery

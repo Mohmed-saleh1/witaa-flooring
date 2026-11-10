@@ -5,6 +5,7 @@ import { IconExternal, IconPlus, IconProjects } from "@/components/admin/icons";
 import { FrameImage } from "@/components/ui/media";
 import { cn } from "@/lib/cn";
 import { listProjectsAdmin } from "@/lib/queries";
+import { firstImage } from "@/lib/media";
 import { ar } from "@/lib/text";
 import { toneForSlug } from "@/lib/types";
 
@@ -416,7 +417,7 @@ function matches(project: ProjectRow, filters: Filters) {
 }
 
 function coverOf(project: ProjectRow) {
-  return project.images.find((image) => image.src.trim());
+  return firstImage(project.images);
 }
 
 function resultLabel(count: number, filtered: boolean) {

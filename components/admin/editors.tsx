@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { saveCategory, saveProduct, saveProject, saveSettings, saveSolution } from "@/lib/actions/catalog";
+import { isVideoSrc } from "@/lib/media";
 import { ar } from "@/lib/text";
 import type { ColorOption, GalleryImage, Localized, Requirement, Spec } from "@/lib/types";
 
@@ -29,9 +30,9 @@ async function uploadImage(file: File) {
   try {
     data = (await response.json()) as { url?: string; error?: string };
   } catch {
-    throw new Error("تعذر رفع الصورة");
+    throw new Error("تعذر رفع الملف، قد يكون أكبر من الحد المسموح");
   }
-  if (!response.ok || !data.url) throw new Error(data.error ?? "تعذر رفع الصورة");
+  if (!response.ok || !data.url) throw new Error(data.error ?? "تعذر رفع الملف");
   return data.url;
 }
 
@@ -46,10 +47,13 @@ function ImageField({
   value,
   onChange,
   multiple = true,
+  allowVideo = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   multiple?: boolean;
+  /** Lets the admin upload MP4 / WebM videos next to the photos. */
+  allowVideo?: boolean;
 }) {
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -57,7 +61,7 @@ function ImageField({
 
   async function addFiles(files: File[]) {
     if (!files.length) {
-      setError("لم يتم اختيار صورة");
+      setError(allowVideo ? "لم يتم اختيار ملف" : "لم يتم اختيار صورة");
       return;
     }
     setError("");
@@ -77,12 +81,25 @@ function ImageField({
 
   return (
     <fieldset className="grid gap-3">
-      <legend className="text-sm">{multiple ? "الصور" : "الصورة"}</legend>
+      <legend className="text-sm">{allowVideo ? "الصور والفيديوهات" : multiple ? "الصور" : "الصورة"}</legend>
       {sources.length ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {sources.map((src) => (
             <li key={src} className="relative overflow-hidden rounded-md border border-border bg-surface">
-              <img src={src} alt="" className="aspect-[4/3] w-full object-cover" />
+              {isVideoSrc(src) ? (
+                <>
+                  <video
+                    src={`${src}#t=0.1`}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="pointer-events-none aspect-[4/3] w-full bg-charcoal object-cover"
+                  />
+                  <span className="absolute right-2 top-2 rounded-md bg-charcoal/90 px-2 py-1 text-xs text-ivory">فيديو</span>
+                </>
+              ) : (
+                <img src={src} alt="" className="aspect-[4/3] w-full object-cover" />
+              )}
               <button
                 type="button"
                 onClick={() => onChange(sources.filter((item) => item !== src).join("\n"))}
@@ -94,17 +111,21 @@ function ImageField({
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted">لم تُرفع صور بعد.</p>
+        <p className="text-sm text-muted">{allowVideo ? "لم تُرفع صور أو فيديوهات بعد." : "لم تُرفع صور بعد."}</p>
       )}
       <label
         className={`relative inline-flex min-h-12 w-fit items-center overflow-hidden rounded-md border border-border px-4 text-sm hover:border-accent ${uploading ? "cursor-wait opacity-70" : "cursor-pointer"}`}
       >
         <input
           type="file"
-          accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+          accept={
+            allowVideo
+              ? "image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.jpg,.jpeg,.png,.webp,.mp4,.webm,.mov"
+              : "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+          }
           multiple={multiple}
           disabled={uploading}
-          aria-label={multiple ? "رفع صور" : "رفع صورة"}
+          aria-label={allowVideo ? "رفع صور أو فيديوهات" : multiple ? "رفع صور" : "رفع صورة"}
           className="absolute inset-0 z-10 cursor-pointer opacity-0 disabled:cursor-wait"
           onChange={(event) => {
             const input = event.currentTarget;
@@ -113,9 +134,13 @@ function ImageField({
             void addFiles(files);
           }}
         />
-        {uploading ? "جارٍ الرفع…" : multiple ? "رفع صور" : sources.length ? "استبدال الصورة" : "رفع صورة"}
+        {uploading ? "جارٍ الرفع…" : allowVideo ? "رفع صور أو فيديو" : multiple ? "رفع صور" : sources.length ? "استبدال الصورة" : "رفع صورة"}
       </label>
-      <p className="text-sm text-muted">JPG أو PNG أو WebP، بحد 5 ميغابايت للصورة.</p>
+      <p className="text-sm text-muted">
+        {allowVideo
+          ? "صور JPG أو PNG أو WebP بحد 5 ميغابايت للصورة، وفيديو MP4 أو WebM بحد 100 ميغابايت للفيديو."
+          : "JPG أو PNG أو WebP، بحد 5 ميغابايت للصورة."}
+      </p>
       {error ? <p className="text-sm text-error">{error}</p> : null}
     </fieldset>
   );
@@ -451,7 +476,7 @@ export function ProjectEditor({
         <span>النوع</span>
         <input name="projectType" required defaultValue={project ? ar(project.projectType) : ""} />
       </label>
-      <ImageField value={images} onChange={setImages} />
+      <ImageField value={images} onChange={setImages} allowVideo />
       <ChecksField name="المنتجات" field="products" options={products} selected={project?.productIds ?? []} />
       <ChecksField name="الحلول" field="solutions" options={solutions} selected={project?.solutionIds ?? []} />
       <label className="flex min-h-11 items-center gap-3">
