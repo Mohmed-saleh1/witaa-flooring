@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import { IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
 import { brand } from "@/content/site";
 import { siteUrl } from "@/lib/format";
@@ -14,6 +15,13 @@ const arabic = IBM_Plex_Sans_Arabic({
 const latin = Inter({
   subsets: ["latin"],
   variable: "--font-latin",
+  display: "swap",
+});
+
+const heading = localFont({
+  src: "./fonts/LiftaSwash-Regular.otf",
+  weight: "400",
+  variable: "--font-heading",
   display: "swap",
 });
 
@@ -35,7 +43,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={`${arabic.variable} ${latin.variable} h-full antialiased`}>
+    <html lang="ar" dir="rtl" className={`${arabic.variable} ${latin.variable} ${heading.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

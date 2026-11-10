@@ -115,3 +115,11 @@ export const about = {
 export const features = {
   solutions: false,
 };
+
+
+/** Public social profiles shown in the footer. */
+export const socialLinks = [
+  { key: "telegram", label: "تيليجرام", href: "https://t.me/+966558352924" },
+  { key: "snapchat", label: "سناب شات", href: "https://snapchat.com/t/xlMAFwdO" },
+  { key: "x", label: "إكس", href: "https://x.com/vl4305wdavm3agq?s=11" },
+] as const;
